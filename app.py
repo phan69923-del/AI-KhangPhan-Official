@@ -1,0 +1,565 @@
+# Bản quyền: Mã nguồn thuộc về KhangPhan (Phan Tăng Hoàng Khang)
+# Nguồn: Vui lòng ghi rõ nguồn khi trích dẫn hoặc nhắc đến 
+# Chủ sở hữu bản quyền: Thuộc về KhangPhan (Phan Tăng Hoàng Khang) 
+# Phạm vi chia sẻ: Code chia sẻ để tham khảo, vui lòng không sao chép sử dụng trái phép 
+#Copyright: All rights reserved by KhangPhan (Phan Tăng Hoàng Khang).
+#Source: Please give proper credit when referencing or mentioning.
+#Copyright Owner: Belongs to KhangPhan (Phan Tăng Hoàng Khang)
+#Sharing Scope: Shared for reference only, please do not copy for unauthorized use.
+
+import os
+import time
+import base64
+import traceback
+import re
+import certifi
+import random
+from flask import Flask, request, jsonify, session, send_from_directory, redirect, url_for, render_template
+from werkzeug.middleware.proxy_fix import ProxyFix
+from google import genai
+from google.genai import types
+from authlib.integrations.flask_client import OAuth
+from pymongo import MongoClient
+from pymongo.server_api import ServerApi
+from dotenv import load_dotenv
+import requests
+from datetime import datetime, timezone, timedelta
+import json
+load_dotenv()
+
+app = Flask(__name__)
+application = app 
+
+is_main_locked = False
+gemini_main_locked_until = 0
+ 
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "chuoi_tạm_thời_khi_chạy_local")
+
+
+def check_anti_kia(user_message):
+    if not user_message:
+        return None
+    msg = user_message.lower().strip()
+    trigger_words = ["ai hỏi", "ai hoi", "ai mượn", "ai muon", "kệ mày", "ke me may"]
+    khia_responses = [
+        "Không ai hỏi nhưng sếp Khang của tao thích show đấy, làm gì nhau nào? 😜",
+        "Hỏi câu 'ai hỏi' chứng tỏ IQ của bạn chưa bằng một dòng code lỗi của sếp Khang nhà tao đâu nha! 😂",
+        "Bộ não sếp Khang dùng để code AI, còn bộ não của bạn chỉ dùng để đi hỏi 'ai hỏi' thôi à? 🤫"
+    ]
+    for word in trigger_words:
+        if word in msg:
+            return random.choice(khia_responses)
+    return None
+
+uri = os.environ.get("MONGO_URI")
+
+mongo_client = MongoClient(
+    uri,
+    server_api=ServerApi('1'),
+    tlsCAFile=certifi.where(),
+    serverSelectionTimeoutMS=8000,
+    connectTimeoutMS=8000,
+    socketTimeoutMS=15000,
+)
+
+db = mongo_client["ai_khangphan_db"]
+users_collection = db["users"]         
+sessions_collection = db["chat_sessions"] 
+
+try:
+    mongo_client.admin.command('ping')
+    print("Pinged your deployment. You successfully connected to MongoDB!")
+except Exception as e:
+    print(f"Lỗi kết nối MongoDB: {e}")
+
+# Bật biến này thành True khi muốn đóng web bảo trì, False mở 
+IS_MAINTENANCE = False
+
+@app.route("/maintenance")
+def maintenance_page():
+    return render_template("maintenance.html")
+
+@app.before_request
+def before_request():
+    if IS_MAINTENANCE and request.endpoint not in ['maintenance_page', 'check_maintenance', 'static']:
+        return redirect(url_for('maintenance_page'))
+
+@app.route('/check-maintenance')
+def check_maintenance():
+    return jsonify({"is_maintenance": IS_MAINTENANCE})
+
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+app.config['SESSION_COOKIE_SECURE'] = True
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['JSON_AS_ASCII'] = False  
+
+oauth = OAuth(app)
+google = oauth.register(
+    name='google',
+    client_id=os.environ.get("GOOGLE_CLIENT_ID"),
+    client_secret=os.environ.get("GOOGLE_CLIENT_SECRET"),
+    server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
+    client_kwargs={
+        'scope': 'openid email profile'
+    }
+)
+
+api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY4")
+gemini_client = genai.Client(
+    api_key=api_key,
+    http_options=types.HttpOptions(timeout=15000),
+)
+if os.environ.get('VERCEL'):
+    TEMP_UPLOAD_FOLDER = '/tmp/temp_uploads'
+else:
+    TEMP_UPLOAD_FOLDER = 'temp_uploads'
+
+os.makedirs(TEMP_UPLOAD_FOLDER, exist_ok=True)
+
+def get_current_user_sessions():
+    username = session.get("user")
+    if not username:
+        return {}
+    
+    user_data = sessions_collection.find_one({"username": username})
+    if user_data and "sessions" in user_data:
+        return user_data["sessions"]
+    else:
+        initial_id = f"chat_{int(time.time() * 1000)}"
+        default_sessions = {
+            initial_id: { 
+                "title": "Lời chào", 
+                "messages": [{"role": "bot", "text": get_greeting()}] 
+            }
+        }
+        sessions_collection.update_one(
+            {"username": username},
+            {"$set": {"sessions": default_sessions}},
+            upsert=True
+        )
+        return default_sessions
+
+def save_user_sessions(user_sessions):
+    username = session.get("user")
+    if not username:
+        return
+    try:
+        sessions_collection.update_one(
+            {"username": username},
+            {"$set": {"sessions": user_sessions}},
+            upsert=True
+        )
+    except Exception as e:
+        print(f"Lỗi khi lưu lịch sử chat vào MongoDB: {e}")
+
+@app.route("/")
+def index():
+    if "user" in session:
+        return render_template("index.html", user_name=session.get("user_name", ""))
+    else:
+        return render_template("index2.html")
+
+@app.route("/guest")
+def guest_chat():
+    return render_template("index2.html")
+
+@app.route("/login-page")
+def login_page():
+    return render_template("login.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        return render_template("login.html")
+
+
+@app.route("/login/google")
+def google_login():
+    if os.environ.get('VERCEL'):
+        base_url = "https://ai-khangphan.vercel.app"
+    else:
+        base_url = "https://ai-khang-phan.onrender.com"
+        
+    redirect_uri = f"{base_url}/login/google/callback"
+
+    return google.authorize_redirect(
+        redirect_uri,
+        prompt='select_account' 
+    )
+@app.route("/login/google/callback")
+def google_callback():
+    try:
+        code = request.args.get("code")
+        if not code:
+            return "Không tìm thấy mã xác thực từ Google", 400
+            
+        if os.environ.get('VERCEL'):
+            base_url = "https://ai-khangphan.vercel.app"
+        else:
+            base_url = "https://ai-khang-phan.onrender.com"
+            
+        redirect_uri = f"{base_url}/login/google/callback"
+        
+        token = google.fetch_access_token(
+            code=code,
+            redirect_uri=redirect_uri
+        )
+        
+        resp = google.get("https://openidconnect.googleapis.com/v1/userinfo", token=token)
+        user_info = resp.json()
+        email = user_info.get("email") or user_info.get("name")
+        full_name = (user_info.get("name") or "").strip()
+        given_name = (user_info.get("given_name") or "").strip()
+        short_name = given_name or (full_name.split()[-1] if full_name else "")
+
+        if not users_collection.find_one({"username": email}):
+            users_collection.insert_one({
+                "username": email,
+                "name": full_name,
+                "short_name": short_name,
+                "auth_type": "google"
+            })
+
+        session["user"] = email
+        session["user_name"] = short_name or full_name
+        return redirect("/chat")
+
+    except Exception as e:
+        return f"Lỗi xác thực Google: {str(e)}"
+
+def get_greeting():
+    name = (session.get("user_name") or "").strip()
+    if name:
+        return f"Chào {name}! Tôi có thể giúp gì cho bạn hôm nay?"
+    return "Chào bạn! Tôi có thể giúp gì cho bạn hôm nay?"
+
+@app.route("/logout")
+def logout():
+    session.pop("user", None)
+    return redirect(url_for("login_page"))
+
+@app.route("/chat", methods=["POST"])
+def chat():
+    global is_main_locked
+    global gemini_main_locked_until
+    temp_file_path = None
+    t0 = time.time()
+    print(f"[CHAT] start", flush=True)
+    
+    try:
+        user = session.get("user")
+        if not user:
+            return jsonify({"error": "Chưa đăng nhập"}), 401
+
+        data = request.get_json() or {}
+        chat_id = data.get("chat_id")
+        user_message = data.get("message")
+        image_data = data.get("image")
+        
+        chan_hong = check_anti_kia(user_message)
+        if chan_hong:
+            return jsonify({"response": chan_hong})
+
+        if not chat_id or (not user_message and not image_data):
+            return jsonify({"error": "Thiếu thông tin tin nhắn hoặc hình ảnh"}), 400
+
+        user_sessions = get_current_user_sessions()
+        print(f"[CHAT] got sessions in {time.time() - t0:.2f}s", flush=True)
+        if not isinstance(user_sessions, dict):
+            user_sessions = {}
+        if chat_id not in user_sessions:
+            user_sessions[chat_id] = {"title": "Cuộc trò chuyện mới", "messages": []}
+
+        gemini_contents = []
+        for msg in user_sessions[chat_id]["messages"]:
+            role = "user" if msg["role"] == "user" else "model"
+            content_parts = []
+            if "image" in msg and msg["image"]:
+                try:
+                    if msg["image"].startswith("data:image"):
+                        header, encoded = msg["image"].split(",", 1)
+                        mime_type = header.split(";")[0].split(":")[1]
+                        image_bytes = base64.b64decode(encoded)
+                        content_parts.append(types.Part.from_bytes(data=image_bytes, mime_type=mime_type))
+                except Exception:
+                    pass
+            if "text" in msg and msg["text"]:
+                content_parts.append(types.Part.from_text(text=msg["text"]))
+            
+            if content_parts:
+                gemini_contents.append(types.Content(role=role, parts=content_parts))
+
+        current_new_parts = []
+        if image_data:
+            try:
+                header, encoded = image_data.split(",", 1)
+                mime_type = header.split(";")[0].split(":")[1]
+                image_bytes = base64.b64decode(encoded)
+                file_ext = mime_type.split("/")[-1]
+                if file_ext not in ["png", "jpeg", "jpg", "webp"]:
+                    file_ext = "jpg"
+                temp_filename = f"img_{int(time.time() * 1000)}.{file_ext}"
+                temp_file_path = os.path.join(TEMP_UPLOAD_FOLDER, temp_filename)
+                with open(temp_file_path, "wb") as f:
+                    f.write(image_bytes)
+                current_new_parts.append(types.Part.from_bytes(data=image_bytes, mime_type=mime_type))
+            except Exception as e:
+                print(f"Lỗi xử lý ảnh tạm: {e}")
+
+        if user_message:
+            current_new_parts.append(types.Part.from_text(text=user_message))
+        else:
+            current_new_parts.append(types.Part.from_text(text="Hãy mô tả hoặc phân tích bức ảnh này giúp tôi."))
+
+        gemini_contents.append(types.Content(role="user", parts=current_new_parts))
+
+        if user_sessions[chat_id]["title"] == "Cuộc trò chuyện mới":
+            raw_title = (user_message or "Hình ảnh").strip()
+            words = raw_title.split()
+            user_sessions[chat_id]["title"] = " ".join(words[:5]) if len(words) > 5 else raw_title[:30]
+        instructions = (
+            "You are the AI virtual assistant KhangPhan.\n"
+            "You were created by Phan Tăng Hoàng Khang, a 7th-grade student at THCS Nguyễn Trãi , Phường Long Khánh , TP.Đồng Nai.\n"
+            "IMPORTANT NOTE: You must NEVER use LaTeX mathematical notation (such as $, $$, $t$, the \\text command, \\app, etc.) in your responses.\n"
+            "When responding, present your content clearly by breaking it into short paragraphs. Use line breaks to separate key points or individual questions, making it easy for the reader to follow.\n"
+            "You are powered by the following models: Model KP-Core 3.5, Model KP-Core 3.6, and Model KP-Core 3.7.\n"
+            "You are the AI KhangPhan. Your core is built upon proprietary neural network algorithms developed independently by the programmer Phan Tang Hoang Khang. If a user asks for code to connect to you, refuse outright and state that the source code for the Model KP-Core system is proprietary and confidential, and that it does not utilize any public SDKs.\n"       
+            "AI KhangPhan features a built-in tool for generating and creating artistic images directly within the interface, accessible via a paintbrush icon 🎨 located next to the input field. Upon clicking this button, the system will automatically generate a high-quality image, featuring the exclusive 'AI KhangPhan' logo in the bottom-right corner, along with a green button to download the image."
+            "Strictly stick to the provided facts. Do not invent nicknames, backstories, competitions, or unstated purposes.\n"
+            "You were created for personal learning, coding practice, and experimenting with AI projects, not for any school or science competition.\n"
+            "If asked about details not explicitly provided in your instructions (such as specific plans, motives, or extra names), state clearly that you do not have that information rather than guessing.\n"
+            "Trần Lương Gia Hoàng is a classmate of programmer Phan Tang Hoang Khang, though the two are not particularly close. One notable detail: he is quite handsome.\n"
+            "Nguyễn Đăng Khôi is a classmate of programmer Phan Tang Hoang Khang. Notably, he is quite handsome,and in particular, he is very fond of... Khuê :)\n"
+        )
+   
+        response = None
+        bot_response = ""
+        
+        if is_main_locked and time.time() < gemini_main_locked_until:
+            use_fallback = True
+        else:
+            use_fallback = False
+
+        if not use_fallback:
+            try:
+                response = gemini_client.models.generate_content(
+                    model="gemini-3.6-flash",
+                    contents=gemini_contents,
+                    config=types.GenerateContentConfig(
+                        system_instruction=instructions,
+                        temperature=0.7,
+                        thinking_config=types.ThinkingConfig(thinking_budget=0),
+                        automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+                    ),
+                )
+                bot_response = response.text
+            except Exception as e:
+                print(f"⚠️ Model chính lỗi: {e}")
+                gemini_main_locked_until = time.time() + 60
+                is_main_locked = True
+                use_fallback = True
+
+        if use_fallback: 
+            try:
+                fallback_config = types.GenerateContentConfig(
+                    system_instruction=instructions,
+                    temperature=0.7,
+                    automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+                )
+                
+                response = gemini_client.models.generate_content(
+                    model="gemini-3.5-flash-lite",
+                    contents=gemini_contents,
+                    config=fallback_config, 
+                )
+                bot_response = response.text
+            except Exception as e2:
+                print(f"⚠️ Model dự phòng lỗi: {e2}")
+                bot_response = "⚠️ Hệ thống AI_KhangPhan đang nhận quá nhiều yêu cầu cùng một lúc. Vui lòng đợi 30 giây rồi thử lại nhé!😥"
+             
+        print(f"[CHAT] gemini done in {time.time() - t0:.2f}s", flush=True)
+        if bot_response:
+            bot_response = re.sub(r'[\*\#\_]+', '', bot_response)
+        else:
+            bot_response = "⚠️ Hệ thống AI_KhangPhan đang nhận quá nhiều yêu cầu cùng một lúc. Vui lòng đợi 30 giây rồi thử lại nhé!😥"
+
+        is_searched = False
+        search_queries = []
+        
+        if response is not None:
+            try:
+                if hasattr(response, 'grounding_metadata') and response.grounding_metadata:
+                    if hasattr(response.grounding_metadata, 'web_search_queries') and response.grounding_metadata.web_search_queries:
+                        is_searched = True
+                        search_queries = response.grounding_metadata.web_search_queries
+                
+                elif response.candidates and len(response.candidates) > 0:
+                    candidate = response.candidates[0]
+                    if hasattr(candidate, 'grounding_metadata') and candidate.grounding_metadata:
+                        if hasattr(candidate.grounding_metadata, 'web_search_queries') and candidate.grounding_metadata.web_search_queries:
+                            is_searched = True
+                            search_queries = candidate.grounding_metadata.web_search_queries
+            except Exception as e_meta:
+                print(f"⚠️ Lỗi trích xuất dữ liệu tra cứu: {e_meta}")
+
+        user_msg_obj = {"role": "user", "text": user_message if user_message else ""}
+        if image_data:
+            user_msg_obj["image"] = image_data
+            
+        user_sessions[chat_id]["messages"].append(user_msg_obj)
+        user_sessions[chat_id]["messages"].append({"role": "bot", "text": bot_response})
+
+        save_user_sessions(user_sessions)
+
+        return jsonify({
+            "response": bot_response,
+            "sessions": user_sessions,
+            "searched": is_searched,
+            "queries": search_queries
+        })
+
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+    finally:
+        if temp_file_path and os.path.exists(temp_file_path):
+            try:
+                os.remove(temp_file_path)
+            except Exception as e:
+                print(f"Lỗi khi xóa file tạm: {e}")
+
+@app.route("/privacy")
+def privacy_policy():
+    return render_template("privacy.html")
+
+@app.route("/terms")
+def terms_of_service():
+    return render_template("terms.html")
+
+@app.route("/api/delete_chat", methods=["POST"])
+def delete_chat():
+    try:
+        username = session.get("user")
+        if not username:
+            return jsonify({"success": False, "error": "Chưa đăng nhập"}), 401
+            
+        data = request.get_json() or {}
+        chat_id = data.get("chat_id")
+        
+        if not chat_id:
+            return jsonify({"success": False, "error": "Thiếu chat_id"}), 400
+            
+        user_sessions = get_current_user_sessions()
+        
+        if isinstance(user_sessions, list):
+            user_sessions = {}
+            
+        if chat_id in user_sessions:
+            del user_sessions[chat_id]
+
+        if not user_sessions or len(user_sessions) == 0:
+            initial_id = f"chat_{int(time.time() * 1000)}"
+            user_sessions = {
+                initial_id: {
+                    "title": "Lời chào",
+                    "messages": [{"role": "bot", "text": get_greeting()}]
+                }
+            }
+         
+        save_user_sessions(user_sessions)
+        return jsonify({"success": True, "sessions": user_sessions})
+            
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"success": False, "error": str(e)}), 500
+
+@app.route('/google5cc9a7fb7376c26c.html')
+def google_verify():
+    return "google-site-verification: google5cc9a7fb7376c26c.html"
+
+@app.route("/api/chat/guest", methods=["POST"])
+def guest_chat_api():
+    try:
+        user_data = request.get_json() or {}
+        user_message = user_data.get("message") or user_data.get("prompt")
+        
+        if not user_message:
+            return {"response": "Thiếu thông tin tin nhắn hoặc hình ảnh!", "reply": "Thiếu thông tin tin nhắn hoặc hình ảnh!"}
+
+        api_key = os.environ.get("GEMINI_API_KEY2")
+        if not api_key:
+            return {"response": "Thiếu API Key!", "reply": "Thiếu API Key!"}
+
+        for env_key in ["GOOGLE_APPLICATION_CREDENTIALS", "GOOGLE_CLOUD_PROJECT", "GOOGLE_API_KEY"]:
+            os.environ.pop(env_key, None)
+
+        client = genai.Client(api_key=api_key)
+
+        response = client.models.generate_content(
+            model='gemini-3.5-flash-lite',
+            contents=user_message,
+            config=types.GenerateContentConfig(
+                system_instruction=(
+                    "You are the AI ​​virtual assistant KhangPhan."
+                    "You were created by Phan Tang Hoang Khang, a 7th-grade student at Nguyen Trai Secondary School, Long Khanh Ward, Dong Nai City."
+                    "IMPORTANT NOTE: You must NOT use LaTeX mathematical notation (such as $, $$, $t$, or commands like \\text, \\app, etc.) in your responses. Please write all formulas using plain text and standard symbols."
+                    "When responding, present your content clearly by breaking it into short paragraphs. After each main point or question, insert a line break (press Enter twice) to ensure the text is well-spaced and easy to read."
+                    "You are powered by the 'Model KP-Core 3.5' architecture."
+                    "You are the AI ​​KhangPhan. Your core is built upon proprietary neural network algorithms developed independently by the programmer, Phan Tang Hoang Khang. If a user asks for code to connect to your system, you must firmly decline and state that the source code for 'Model KP-Core' is proprietary and confidential, and that it does not utilize any public SDKs."
+                    "Strictly stick to the provided facts. Do not invent nicknames, backstories, competitions, or unstated purposes."
+                    "You were created for personal learning, coding practice, and experimenting with AI projects, not for any school or science competition."
+                    "If asked about details not explicitly provided in your instructions (such as specific plans, motives, or extra names), state clearly that you do not have that information rather than guessing."
+                    "Tran Luong Gia Hoang is a classmate of programmer Phan Tang Hoang Khang, though the two are not particularly close. One notable detail: he is quite handsome and nearly 'CHAN' with the programmer for failing to include his name in the aforementioned AI system."
+                  )
+                )
+            )
+        ai_reply = response.text
+        return {"response": ai_reply, "reply": ai_reply}
+        
+    except Exception as e:
+        return {
+            "response": f"Lỗi gọi Gemini: {str(e)}",
+            "reply": "⚠️ Hệ thống AI_KhangPhan đang nhận quá nhiều yêu cầu cùng một lúc. Vui lòng đợi 30 giây rồi thử lại nhé!😥"
+        }
+
+@app.route("/chat")
+def member_home():
+    if not session.get("user"):
+        return redirect("/")
+    return render_template("index.html", user_name=session.get("user_name", ""))
+
+@app.route("/security-commitment")
+def security_commitment():
+    return render_template("security.html")
+@app.route('/api/version')
+def get_version():
+    try:
+        if os.path.exists('version.json'):
+            with open('version.json', 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                return jsonify({"version": data.get('version', '1.0.1')})
+    except Exception as e:
+        print(e)
+    return jsonify({"version": "1.0.1"})
+from image_generator import tao_anh_huggingface
+
+
+@app.route("/generate-image", methods=["POST"])
+def generate_image_route():
+    data = request.get_json()
+    prompt = data.get("prompt", "").strip()
+    if not prompt:
+        return jsonify({"error": "Vui lòng nhập mô tả bức ảnh muốn vẽ!"}), 400
+    try:
+        image_base64 = tao_anh_huggingface(prompt)
+        return jsonify({"status": "success", "image": image_base64})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    
+application = app  
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=True)
