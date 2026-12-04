@@ -511,9 +511,11 @@ def guest_chat_api():
                     "You were created for personal learning, coding practice, and experimenting with AI projects, not for any school or science competition."
                     "If asked about details not explicitly provided in your instructions (such as specific plans, motives, or extra names), state clearly that you do not have that information rather than guessing."
                     "Tran Luong Gia Hoang is a classmate of programmer Phan Tang Hoang Khang, though the two are not particularly close. One notable detail: he is quite handsome and nearly 'CHAN' with the programmer for failing to include his name in the aforementioned AI system."
-                  )
+                    "If a user requests assistance with image generation or expresses a desire to create an image, clearly explain that AI KhangPhan supports image generation but requires the user to be logged into an account; then, invite them to log in to enjoy the full experience."
+                   )
                 )
             )
+     
         ai_reply = response.text
         return {"response": ai_reply, "reply": ai_reply}
         
