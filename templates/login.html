@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - AI KhangPhan</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            position: relative; 
+        }
+
+        .top-marquee-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(239, 68, 68, 0.95);
+            color: #ffffff;
+            font-size: 0.9rem;
+            padding: 8px 0;
+            z-index: 99999;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        
+        .marquee-track {
+            display: inline-block;
+            padding-left: 100%;
+            animation: renderBannerScroll 25s linear infinite;
+        }
+        
+        .top-marquee-bar:hover .marquee-track {
+            animation-play-state: paused;
+        }
+
+        @keyframes renderBannerScroll {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        .login-card {
+            background-color: #1e293b;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            z-index: 10;
+        }
+        h2 {
+            margin-bottom: 10px;
+            color: #38bdf8;
+        }
+        p.subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .google-btn {
+            background-color: #ffffff;
+            color: #1e293b;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            box-sizing: border-box;
+            transition: background-color 0.2s;
+        }
+        .google-btn:hover {
+            background-color: #e2e8f0;
+        }
+        
+        /* Chân trang */
+        .footer-info {
+            margin-top: 25px;
+            border-top: 1px solid #334155;
+            padding-top: 15px;
+        }
+        .footer-info h3 {
+            font-size: 14px;
+            margin: 0 0 10px 0;
+            color: #cbd5e1;
+        }
+        .flex-links {
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        .flex-links a {
+            color: #94a3b8;
+            text-decoration: none;
+        }
+        .flex-links a:hover {
+            color: #38bdf8;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="render-top-marquee" class="top-marquee-bar" style="display: none;">
+        <div class="marquee-track">
+            🛑 <strong>CẢNH BÁO MÁY CHỦ:</strong> Phiên bản Render có nguy cơ phản hồi chậm hoặc sập do giới hạn tài nguyên. Bạn nên chuyển sang sử dụng phiên bản 🚀 <strong>Vercel Endpoint</strong> tại: <a href="https://ai-khangphan.vercel.app" target="_blank" style="color: #38bdf8; text-decoration: underline; font-weight: bold;">https://ai-khangphan.vercel.app</a> để có trải nghiệm trò chuyện mượt mà, tốc độ tối đa và an toàn nhất! Xin cảm ơn!
+        </div>
+    </div>
+
+    <div class="login-card">
+        <h2>Đăng Nhập AI</h2>
+        <p class="subtitle">
+            AI KhangPhan - Thông minh thứ nhì thế giới
+            <br>
+            <span style="font-size: 13px; color: #888;">(Vì...KHÔNG CÓ tài liệu chứng minh đứng thứ nhất🤡)</span>
+            <br>
+            <span style="font-size: 13px; color: #888;">(Trang web đã được tích hợp công cụ uptimerobot cho phiên bản render)</span>
+        </p>
+
+        <a href="/login/google" class="google-btn">
+            <svg width="18" height="18" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.7 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            Đăng nhập với Google
+        </a>
+
+        <div style="margin-top: 15px; text-align: center;">
+            <a href="/guest" style="display: inline-block; width: 100%; border: 1px solid #38bdf8; color: #38bdf8; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: bold; box-sizing: border-box; transition: all 0.2s;" onmouseover="this.style.backgroundColor='rgba(56, 189, 248, 0.1)'" onmouseout="this.style.backgroundColor='transparent'">
+                🚀 Trải nghiệm ngay (Không cần đăng nhập)
+            </a>
+        </div>
+
+        <div class="footer-info">
+            <h3>🔒 Bảo mật & Quyền riêng tư:</h3>
+            <div class="flex-links">
+                <a href="/privacy">🌐 Chính sách bảo mật</a> | 
+                <a href="/terms">📜 Điều khoản dịch vụ</a>
+            </div>
+            <div class="flex-links">
+                <a href="/security-commitment" style="color: #38bdf8; font-weight: bold;">🔒 Cam kết bảo mật AI KhangPhan</a>
+            </div>
+
+            <p style="font-size: 12px; color: #888; margin-top: 20px; margin-bottom: 0;">Một sản phẩm được phát triển bởi Khang Phan (Phan Tăng Hoàng Khang).</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const isRender = window.location.hostname.includes("onrender.com");
+            if (isRender) {
+                const marqueeBar = document.getElementById("render-top-marquee");
+                if (marqueeBar) marqueeBar.style.display = "block";
+            }
+        });
+    </script>
+</body>
+</html>
