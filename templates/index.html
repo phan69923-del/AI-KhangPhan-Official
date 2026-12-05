@@ -1132,11 +1132,9 @@ async function deleteChat(chatId) {
 
     deletingChatIds.add(chatId);
 
-    // Chụp bản sao an toàn để rollback nếu API lỗi
     const backupSessions = JSON.parse(JSON.stringify(sessions));
     const backupCurrentChatId = currentChatId;
 
-    // 1. Optimistic UI: Ẩn ngay trên giao diện, không chờ server
     delete sessions[chatId];
     const remainingBeforeSync = Object.keys(sessions);
     if (remainingBeforeSync.length === 0) {
@@ -1147,7 +1145,6 @@ async function deleteChat(chatId) {
         renderSessions(sessions);
     }
 
-    // 2. Xóa ngầm ở nền, cho phép người dùng tiếp tục thao tác bình thường
     (async () => {
         try {
             const response = await fetch("/api/delete_chat", {
@@ -1166,7 +1163,6 @@ async function deleteChat(chatId) {
 
             if (data.success) {
                 if (data.sessions && typeof data.sessions === "object") {
-                    // Chỉ đồng bộ nếu không còn cuộc chat nào đang xóa dở ở nền
                     if (deletingChatIds.size === 1) {
                         sessions = data.sessions;
                         const remainingIds = Object.keys(sessions);
@@ -1180,7 +1176,6 @@ async function deleteChat(chatId) {
                     }
                 }
             } else {
-                // Khôi phục lại bản backup nếu chưa bị thao tác ghi đè
                 sessions = { ...backupSessions, ...sessions };
                 if (!sessions[currentChatId]) {
                     currentChatId = sessions[backupCurrentChatId]
@@ -1310,17 +1305,14 @@ document.getElementById("btn-generate-image").addEventListener("click", async ()
         return;
     }
 
-    // 1. Xóa ô nhập và thu nhỏ chiều cao textarea
     inputEl.value = "";
     inputEl.style.height = "auto";
 
-    // 2. Hiển thị tin nhắn yêu cầu của người dùng đúng chuẩn giao diện
     const userMsg = document.createElement("div");
     userMsg.className = "message user";
     userMsg.innerHTML = `<i class="fa-solid fa-palette"></i> <b>Vẽ ảnh:</b> ${prompt}`;
     chatMessages.appendChild(userMsg);
 
-    // 3. Hiển thị bong bóng chờ của bot
     const botMsg = document.createElement("div");
     botMsg.className = "message bot";
         botMsg.innerHTML = `
@@ -1333,7 +1325,6 @@ document.getElementById("btn-generate-image").addEventListener("click", async ()
     chatMessages.scrollTop = chatMessages.scrollHeight;
 
     try {
-        // 4. Gọi API /generate-image từ app.py
         const response = await fetch("/generate-image", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1342,7 +1333,6 @@ document.getElementById("btn-generate-image").addEventListener("click", async ()
         const data = await response.json();
 
         if (data.status === "success") {
-            // 5. Hiển thị ảnh kèm logo AI KhangPhan và nút tải về
             botMsg.innerHTML = `
                 <div style="margin-bottom: 8px;">✨ <b>Đã vẽ xong bức ảnh theo yêu cầu của bạn:</b></div>
                 <img src="${data.image}" alt="AI KhangPhan Art" style="max-width: 100%; border-radius: 12px; display: block; margin-top: 6px;" />
