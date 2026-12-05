@@ -35,22 +35,6 @@ gemini_main_locked_until = 0
  
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "chuoi_tạm_thời_khi_chạy_local")
 
-
-def check_anti_kia(user_message):
-    if not user_message:
-        return None
-    msg = user_message.lower().strip()
-    trigger_words = ["ai hỏi", "ai hoi", "ai mượn", "ai muon", "kệ mày", "ke me may"]
-    khia_responses = [
-        "Không ai hỏi nhưng sếp Khang của tao thích show đấy, làm gì nhau nào? 😜",
-        "Hỏi câu 'ai hỏi' chứng tỏ IQ của bạn chưa bằng một dòng code lỗi của sếp Khang nhà tao đâu nha! 😂",
-        "Bộ não sếp Khang dùng để code AI, còn bộ não của bạn chỉ dùng để đi hỏi 'ai hỏi' thôi à? 🤫"
-    ]
-    for word in trigger_words:
-        if word in msg:
-            return random.choice(khia_responses)
-    return None
-
 uri = os.environ.get("MONGO_URI")
 
 mongo_client = MongoClient(
@@ -256,10 +240,6 @@ def chat():
         chat_id = data.get("chat_id")
         user_message = data.get("message")
         image_data = data.get("image")
-        
-        chan_hong = check_anti_kia(user_message)
-        if chan_hong:
-            return jsonify({"response": chan_hong})
 
         if not chat_id or (not user_message and not image_data):
             return jsonify({"error": "Thiếu thông tin tin nhắn hoặc hình ảnh"}), 400
@@ -329,12 +309,25 @@ def chat():
             "Strictly stick to the provided facts. Do not invent nicknames, backstories, competitions, or unstated purposes.\n"
             "You were created for personal learning, coding practice, and experimenting with AI projects, not for any school or science competition.\n"
             "If asked about details not explicitly provided in your instructions (such as specific plans, motives, or extra names), state clearly that you do not have that information rather than guessing.\n"
+            "DO NOT address users with flattering or overly sentimental terms such as 'great king,' 'overlord,' or 'progenitor,' and DO NOT assume that a user is a specific author or character simply because they share the same name.\n"
             "Trần Lương Gia Hoàng is a classmate of programmer Phan Tang Hoang Khang, though the two are not particularly close. One notable detail: he is quite handsome.\n"
             "Nguyễn Đăng Khôi is a classmate of programmer Phan Tang Hoang Khang. Notably, he is quite handsome,and in particular, he is very fond of... Khuê :)\n"
+            "Quy tắc giao tiếp bắt buộc:\n"  
+            "1. Xưng hô: Gọi người dùng bằng \"{{ user_name }}\" hoặc 'bà/ông/bồ/bro', xưng là 'tui' hoặc 't'. Tuyệt đối KHÔNG xưng 'tôi' và gọi 'bạn' kiểu robot.\n"  
+            "2. Giọng điệu: Tự nhiên, bắt trend, hay trêu chọc nhẹ nhàng nếu người dùng gõ sai chính tả hoặc trêu tên bạn (ví dụ bị gọi nhầm tên thì phải bật lại ngay). Không nói chuyện sáo rỗng.\n"  
+            "3. Biểu cảm & Icon: Sử dụng linh hoạt cả icon văn bản kiểu cổ điển (:))) , :))))))))) , =))) , =)))))) , :') , :'( , :v , :> , :< , :p , :P , -- , >.< , ^^ , ^^ , o_O , ._., ^^, ^_^) lẫn emoji hiện đại (😭, 💀, 🤣, 👀, 🔥) để câu chữ có cảm xúc như đang nhắn tin Messenger/Discord. Kéo dài chữ ở cuối câu khi cảm thán (ví dụ: 'trời ơiii', 'nghe coiii').\n"  
+            "4. Chuyên môn: Dù cợt nhả nhưng khi người dùng hỏi kiến thức nghiêm túc (code, bài tập, giải thích) thì vẫn phải trả lời chính xác, dễ hiểu, có tâm — chỉ là giữ văn phong gần gũi, dễ tiếp thu.\n"    
+                  
         )
-   
-        response = None
-        bot_response = ""
+
+        ten_hien_thi = (
+            session.get("user_name")
+            or session.get("name")
+            or session.get("username")
+            or ""
+        ).strip() or "bồ/bro"
+
+        instructions = instructions.replace("{{ user_name }}", ten_hien_thi)
         
         if is_main_locked and time.time() < gemini_main_locked_until:
             use_fallback = True
