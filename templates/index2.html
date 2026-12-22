@@ -1,32 +1,45 @@
-# Bản quyền: Mã nguồn thuộc về KhangPhan (Phan Tăng Hoàng Khang).
-# Nguồn: Vui lòng ghi rõ nguồn khi trích dẫn hoặc nhắc đến.
-# Chủ sở hữu bản quyền: Thuộc về KhangPhan (Phan Tăng Hoàng Khang).
-# Phạm vi chia sẻ: Code chia sẻ để tham khảo, vui lòng không sao chép sử dụng trái phép.
-#Copyright: All rights reserved by KhangPhan (Phan Tăng Hoàng Khang).
-#Source: Please give proper credit when referencing or mentioning.
-#Copyright Owner: Belongs to KhangPhan (Phan Tăng Hoàng Khang).
-#Sharing Scope: Shared for reference only, please do not copy for unauthorized use.
+<!--
+Bản quyền: Mã nguồn thuộc về KhangPhan (Phan Tăng Hoàng Khang)
+Nguồn: Vui lòng ghi rõ nguồn khi trích dẫn hoặc nhắc đến
+Chủ sở hữu bản quyền: Thuộc về KhangPhan (Phan Tăng Hoàng Khang)
+Phạm vi chia sẻ: Code chia sẻ để tham khảo, vui lòng không sao chép sử dụng trái phép
+
+Copyright: All rights reserved by KhangPhan (Phan Tăng Hoàng Khang).
+Source: Please give proper credit when referencing or mentioning.
+Copyright Owner: Belongs to KhangPhan (Phan Tăng Hoàng Khang)
+Sharing Scope: Shared for reference only, please do not copy for unauthorized use.
+-->
 
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/marked/marked.min.js';"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI KhangPhan - Trải nghiệm tính năng</title>
-    <meta name="description" content="AI KhangPhan - Trợ lý ảo thông minh Thứ Nhì THẾ GIỚII">
+    <title>KhangPhan AI- Trải nghiệm tính năng</title>
+    <meta name="description" content="KhangPhan AI - Trợ lý ảo thông minh Thứ Nhì THẾ GIỚII">
     <meta name="google-site-verification" content="T2NIc1GjEv1-enzeHdfdXPBLU5-QT9UWrViQRTYAKxc" />
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9832594367704426"
+     crossorigin="anonymous"></script>
 
-    
-  <style>
-        * {
+    <style>
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+        }
+
+        body {
             font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            height: 100dvh;
+            overflow: hidden;
+            transition: background 0.3s, color 0.3s;
         }
 
         :root {
@@ -61,31 +74,15 @@
             --btn-hover: #cbd5e1;
         }
 
-        body {
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            display: flex;
-            height: 100dvh;
-            overflow: hidden;
-            transition: background 0.3s, color 0.3s;
-        }
-
-        /* Overlay nền mờ trên mobile */
         .sidebar-overlay {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             background-color: rgba(0, 0, 0, 0.5);
             z-index: 999;
         }
-        .sidebar-overlay.active {
-            display: block;
-        }
+        .sidebar-overlay.active { display: block; }
 
-        /* Sidebar */
         .sidebar {
             width: 260px;
             background-color: var(--bg-sidebar);
@@ -101,14 +98,9 @@
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s, border-color 0.3s;
             overflow: hidden;
         }
+        .sidebar.closed { transform: translateX(-100%); }
 
-        .sidebar.closed {
-            transform: translateX(-100%);
-        }
-
-        .sidebar-top {
-            padding: 16px;
-        }
+        .sidebar-top { padding: 16px; }
 
         .sidebar-logo-container {
             display: flex;
@@ -117,25 +109,9 @@
             padding: 8px 4px;
             margin-bottom: 20px;
         }
-
-        .sidebar-logo-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .sidebar-logo-container img {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .sidebar-logo-container span {
-            color: var(--text-main);
-            font-weight: 600;
-            font-size: 15px;
-        }
+        .sidebar-logo-left { display: flex; align-items: center; gap: 10px; }
+        .sidebar-logo-container img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+        .sidebar-logo-container span { color: var(--text-main); font-weight: 600; font-size: 15px; }
 
         .sidebar-close-btn {
             display: none;
@@ -146,11 +122,27 @@
             cursor: pointer;
             padding: 6px;
             border-radius: 50%;
-            transition: background 0.2s;
         }
-        .sidebar-close-btn:hover {
-            background-color: var(--hover-bg);
+        .sidebar-close-btn:hover { background-color: var(--hover-bg); }
+
+        .sidebar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            margin-bottom: 12px;
         }
+        .sidebar-actions .footer-btn {
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 8px 6px;
+            font-size: 12px;
+            border-radius: 999px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sidebar-actions .footer-btn i { flex-shrink: 0; }
 
         .new-chat-btn {
             display: flex;
@@ -167,17 +159,9 @@
             font-weight: 500;
             transition: background 0.2s;
         }
+        .new-chat-btn:hover { background-color: var(--btn-hover); }
 
-        .new-chat-btn:hover {
-            background-color: var(--btn-hover);
-        }
-
-        .chat-history {
-            padding: 0 16px;
-            overflow-y: auto;
-            flex: 1;
-            min-height: 0;
-        }
+        .chat-history { padding: 0 16px; overflow-y: auto; flex: 1; min-height: 0; }
 
         .history-item {
             display: flex;
@@ -190,36 +174,12 @@
             cursor: pointer;
             margin-top: 5px;
             transition: background 0.2s, color 0.2s;
-            position: relative;
         }
-
-        .history-item:hover {
-            background-color: var(--hover-bg);
-            color: var(--text-main);
-        }
-
-        .history-item.active {
-            background-color: var(--active-bg);
-            color: var(--text-main);
-            font-weight: 500;
-        }
-
-        .history-text {
-            flex: 1;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .history-actions {
-            display: none;
-            gap: 4px;
-        }
-
-        .history-item:hover .history-actions {
-            display: flex;
-        }
-
+        .history-item:hover { background-color: var(--hover-bg); color: var(--text-main); }
+        .history-item.active { background-color: var(--active-bg); color: var(--text-main); font-weight: 500; }
+        .history-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-actions { display: none; gap: 4px; }
+        .history-item:hover .history-actions { display: flex; }
         .history-actions button {
             background: none;
             border: none;
@@ -228,32 +188,18 @@
             padding: 4px 6px;
             font-size: 12px;
             border-radius: 4px;
-            transition: background 0.2s, color 0.2s;
         }
-
-        .history-actions button:hover {
-            background-color: var(--btn-hover);
-            color: var(--text-main);
-        }
+        .history-actions button:hover { background-color: var(--btn-hover); color: var(--text-main); }
 
         .sidebar-footer {
-            padding: 16px;
-            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+            padding: 16px calc(16px + env(safe-area-inset-bottom)) 16px;
             border-top: 1px solid var(--border-sidebar);
             font-size: 13px;
             color: var(--text-muted);
-            transition: border-color 0.3s;
             flex-shrink: 0;
         }
 
-        .footer-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
         .footer-btn {
-            flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -266,41 +212,38 @@
             cursor: pointer;
             font-size: 13px;
             font-weight: 500;
-            transition: background 0.2s;
             text-decoration: none;
+            transition: background 0.2s;
         }
+        .footer-btn:hover { background-color: var(--btn-hover); }
 
-        .footer-btn:hover {
-            background-color: var(--btn-hover);
-        }
-
-        .main-chat {
+        .main-chat, #mainChat {
             margin-left: 260px;
             width: calc(100% - 260px);
+            height: 100dvh;
             display: flex;
             flex-direction: column;
-            height: 100vh;
             overflow: hidden;
             background-color: var(--bg-body);
             transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s;
         }
-
-        .main-chat.expanded {
-            margin-left: 0;
-            width: 100%;
-        }
+        .main-chat.expanded, #mainChat.expanded { margin-left: 0; width: 100%; }
 
         .chat-header {
-            padding: 16px 24px;
+            width: 100%;
+            padding: 12px 20px;
             font-size: 16px;
             font-weight: 500;
             color: var(--text-muted);
             border-bottom: 1px solid var(--border-sidebar);
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 12px;
-            transition: border-color 0.3s;
             flex-shrink: 0;
+            overflow: hidden;
+            position: relative;
+            z-index: 5;
         }
 
         .sidebar-toggle-btn {
@@ -312,22 +255,33 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.2s;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
         }
-        .sidebar-toggle-btn:hover {
-            background-color: var(--hover-bg);
+        .sidebar-toggle-btn:hover { background-color: var(--hover-bg); }
+        .sidebar-toggle-btn img { width: 20px; height: 20px; filter: invert(1); }
+        body.light-mode .sidebar-toggle-btn img { filter: invert(0); }
+
+        .header-links {
+            flex: 1 1 auto;
+            min-width: 0;
+            margin-left: auto;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            white-space: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
         }
-        .sidebar-toggle-btn img {
-            width: 20px;
-            height: 20px;
-            filter: var(--toggle-icon-filter, invert(1));
-        }
-        body.light-mode .sidebar-toggle-btn img {
-            filter: invert(0);
-        }
+        .header-links::-webkit-scrollbar { display: none; }
+        .header-links a, .header-links span { flex-shrink: 0; }
 
         .chat-messages {
-            flex: 1;
+            flex: 1 1 auto;
+            min-height: 0;
             overflow-y: auto;
             padding: 20px 24px;
             display: flex;
@@ -341,43 +295,53 @@
         .message {
             padding: 12px 16px;
             border-radius: 18px;
-            max-width: 80%;
+            max-width: min(80%, 720px);
+            width: fit-content;
+            min-width: 0;
             line-height: 1.5;
             font-size: 15px;
             word-wrap: break-word;
+            flex-shrink: 0;
         }
+        .message.user { background-color: var(--user-bg); align-self: flex-end; border-bottom-right-radius: 4px; }
+        .message.bot { background-color: var(--bot-bg); align-self: flex-start; border: 1px solid var(--border-sidebar); border-bottom-left-radius: 4px; }
+        .message img { max-width: 100%; border-radius: 8px; margin-top: 8px; }
 
-        .message.user {
-            background-color: var(--user-bg);
-            align-self: flex-end;
-            color: var(--text-main);
-            border-bottom-right-radius: 4px;
+        .message.bot.kp-snow-msg { display: inline-flex; align-items: center; padding: 10px 14px; }
+        .kp-snow-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.28);
         }
-
-        .message.bot {
-            background-color: var(--bot-bg);
-            align-self: flex-start;
-            color: var(--text-main);
-            border: 1px solid var(--border-sidebar);
-            border-bottom-left-radius: 4px;
+        .kp-snowflake {
+            width: 20px;
+            height: 20px;
+            transform-origin: center;
+            filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
+            animation: kpSnowHop 1.3s ease-in-out infinite;
         }
+        .kp-snowflake.s2 { width: 17px; height: 17px; animation-delay: 0.2s; }
+        .kp-snowflake.s3 { animation-delay: 0.4s; }
 
-        .message img {
-            max-width: 100%;
-            border-radius: 8px;
-            margin-top: 8px;
+        @keyframes kpSnowHop {
+            0%, 100% { transform: translateY(2px) rotate(0deg) scale(0.92); opacity: 0.8; }
+            45% { transform: translateY(-7px) rotate(60deg) scale(1.08); opacity: 1; }
+            75% { transform: translateY(0) rotate(90deg) scale(1); opacity: 0.92; }
         }
 
         .chat-input-container {
-            padding: 20px 24px;
-            padding-bottom: calc(20px + env(safe-area-inset-bottom));
-            background-color: transparent;
+            padding: 20px 24px calc(20px + env(safe-area-inset-bottom));
             flex-shrink: 0;
+            width: 100%;
         }
 
         .image-preview-container {
             max-width: 900px;
-            margin: 0 auto 8px auto;
+            margin: 0 auto 8px;
             display: none;
             gap: 10px;
             padding: 8px;
@@ -387,16 +351,11 @@
             align-items: center;
             width: fit-content;
         }
-        .image-preview-container.active {
-            display: flex;
-        }
-        .image-preview-container img {
-            height: 60px;
-            border-radius: 6px;
-            object-fit: cover;
-        }
+        .image-preview-container.active { display: flex; }
+        .image-preview-container img { height: 60px; border-radius: 6px; object-fit: cover; }
+
         .remove-img-btn {
-            background: rgba(0,0,0,0.6);
+            background: rgba(0, 0, 0, 0.6);
             color: #fff;
             border: none;
             border-radius: 50%;
@@ -419,7 +378,6 @@
             padding: 8px 16px;
             border: 1px solid var(--input-border);
             gap: 8px;
-            transition: background-color 0.3s, border-color 0.3s;
         }
 
         .upload-btn {
@@ -433,12 +391,8 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: background 0.2s, color 0.2s;
         }
-        .upload-btn:hover {
-            background-color: var(--hover-bg);
-            color: var(--text-main);
-        }
+        .upload-btn:hover { background-color: var(--hover-bg); color: var(--text-main); }
 
         .chat-input-box textarea {
             flex: 1;
@@ -460,22 +414,13 @@
             cursor: pointer;
             padding: 8px;
             border-radius: 50%;
-            transition: background 0.2s;
         }
-        body.light-mode .send-btn {
-            color: #0b57d0;
-        }
-
-        .send-btn:hover {
-            background-icon: var(--hover-bg);
-        }
+        body.light-mode .send-btn { color: #0b57d0; }
+        .send-btn:hover { background-color: var(--hover-bg); }
 
         .modal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
+            inset: 0;
             background-color: rgba(0, 0, 0, 0.65);
             display: none;
             justify-content: center;
@@ -483,7 +428,6 @@
             z-index: 99999;
             backdrop-filter: blur(2px);
         }
-
         .modal-box {
             background-color: var(--bg-sidebar);
             color: var(--text-main);
@@ -494,34 +438,10 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
             border: 1px solid var(--border-sidebar);
         }
-
-        .modal-box h3 {
-            margin-top: 0;
-            margin-bottom: 12px;
-            font-size: 18px;
-            font-weight: 500;
-        }
-
-        .modal-box p {
-            margin: 8px 0;
-            font-size: 14px;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-
-        .modal-box .sub-text {
-            font-weight: 500;
-            color: var(--text-main);
-            margin-top: 14px;
-        }
-
-        .modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-            margin-top: 24px;
-        }
-
+        .modal-box h3 { margin-bottom: 12px; font-size: 18px; font-weight: 500; }
+        .modal-box p { margin: 8px 0; font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+        .modal-box .sub-text { font-weight: 500; color: var(--text-main); margin-top: 14px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
         .modal-actions button, .modal-actions .btn-secondary {
             padding: 8px 20px;
             border-radius: 20px;
@@ -533,48 +453,41 @@
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            transition: background 0.2s;
         }
+        .btn-cancel, .btn-secondary { color: var(--text-main); }
+        .btn-cancel:hover, .btn-secondary:hover { background-color: var(--hover-bg); }
+        .btn-delete, .btn-primary { background-color: #0b57d0 !important; color: #fff !important; }
+        .btn-delete:hover, .btn-primary:hover { background-color: #0842a0 !important; }
 
-        .btn-cancel, .btn-secondary {
-            color: var(--text-main);
-        }
-        .btn-cancel:hover, .btn-secondary:hover {
-            background-color: var(--hover-bg);
-        }
+        .chat-header .sidebar-toggle-btn ~ .sidebar-toggle-btn { display: none !important; }
 
-        .btn-delete, .btn-primary {
-            background-color: #0b57d0 !important;
-            color: #ffffff !important;
-        }
-        .btn-delete:hover, .btn-primary:hover {
-            background-color: #0842a0 !important;
-        }
-
+        @media (max-width: 1100px) { .header-links { justify-content: flex-start; } }
         @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-            }
-            .sidebar.mobile-open {
-                transform: translateX(0);
-                box-shadow: 5px 0 15px rgba(0,0,0,0.5);
-            }
-            .sidebar-close-btn {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-            .main-chat {
-                margin-left: 0 !important;
-                width: 100% !important;
-            }
-            .history-actions {
-                display: flex;
-            }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.mobile-open { transform: translateX(0); box-shadow: 5px 0 15px rgba(0, 0, 0, 0.5); }
+            .sidebar-close-btn { display: flex; align-items: center; justify-content: center; }
+            .main-chat, #mainChat { margin-left: 0 !important; width: 100% !important; }
+            .history-actions { display: flex; }
         }
-</style>
-      <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9832594367704426"
-     crossorigin="anonymous"></script>
+
+        .fa-solid::before,
+        .fas::before {
+            font-family: "Font Awesome 6 Free" !important;
+            font-weight: 900 !important;
+        }
+
+        .fa-regular::before,
+        .far::before {
+            font-family: "Font Awesome 6 Free" !important;
+            font-weight: 400 !important;
+        }
+
+        .fa-brands::before,
+        .fab::before {
+            font-family: "Font Awesome 6 Brands" !important;
+            font-weight: 400 !important;
+        }
+    </style>
 </head>
 <body>
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
@@ -584,50 +497,54 @@
             <div class="sidebar-logo-container">
                 <div class="sidebar-logo-left">
                     <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="sidebar-logo-img">
-                    <span>AI KhangPhan</span>
+                    <span>KhangPhan AI </span>
                 </div>
                 <button class="sidebar-close-btn" onclick="toggleSidebar()">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
+            <div class="sidebar-actions">
+                <button type="button" class="footer-btn" id="themeToggleBtn" onclick="toggleTheme()">
+                    <i class="fa-solid fa-moon" id="themeIcon"></i>
+                    <span id="themeText">Giao diện</span>
+                </button>
+                <a href="/logout" class="footer-btn" id="authExitBtn">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Thoát</span>
+                </a>
+            </div>
             <button class="new-chat-btn" onclick="startNewChat()">
                 <i class="fa-solid fa-plus"></i> Cuộc trò chuyện mới
             </button>
         </div>
-        
-        <div class="chat-history" id="chatHistory"> 
-        </div>
+
+        <div class="chat-history" id="chatHistory"></div>
 
         <div class="sidebar-footer">
-            <div> Đăng nhập để sử dụng hết tính năng của AI KhangPhan và lưu lịch sử chat! </div>
-            <div class="footer-actions">
-                <button class="footer-btn" id="themeToggleBtn" onclick="toggleTheme()">
-                    <i class="fa-solid fa-moon" id="themeIcon"></i> <span id="themeText">Giao diện</span>
-                </button>
-                <a href="/logout" class="footer-btn">
-                    <i class="fa-solid fa-right-from-bracket"></i> Thoát trải nghiệm 
-                </a>
-            </div>
+            <div>Đăng nhập để sử dụng hết tính năng của KhangPhan AI và lưu lịch sử chat!</div>
         </div>
     </div>
 
     <div class="main-chat" id="mainChat">
-<div class="chat-header">
-    <button class="sidebar-toggle-btn" onclick="toggleSidebar()">
-        <img id="toggleIcon" src="/static/icon_mo.png" alt="Toggle Sidebar">
-    </button>
+        <div class="chat-header">
+            <button class="sidebar-toggle-btn" onclick="toggleSidebar()">
+                <img id="toggleIcon" src="/static/icon_mo.png" alt="Toggle Sidebar">
+            </button>
 
-    <div style="font-size: 13px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-        <a href="/privacy" target="_blank" style="color: #1a73e8; text-decoration: none;">🌐 Chính sách bảo mật</a> | 
-        <a href="/terms" target="_blank" style="color: #1a73e8; text-decoration: none;">📜 Điều khoản dịch vụ</a> | 
-        <a href="/security-commitment" target="_blank" style="color: #1a73e8; text-decoration: none;">🔒 Cam kết bảo mật AI KhangPhan</a>
-    </div>
-</div>
+            <div class="header-links">
+                <a href="/privacy" target="_blank" style="color: #1a73e8; text-decoration: none;">🌐 Chính sách bảo mật</a>
+                <span>|</span>
+                <a href="/terms" target="_blank" style="color: #1a73e8; text-decoration: none;">📜 Điều khoản dịch vụ</a>
+                <span>|</span>
+                <a href="/security-commitment" target="_blank" style="color: #1a73e8; text-decoration: none;">🔒 Cam kết bảo mật KhangPhan AI </a>
+                <span>|</span>
+                <a href="https://github.com/phan69923-del/AI-KhangPhan-Official/tree/main" target="_blank" rel="noopener noreferrer" style="color: #8ab4f8; text-decoration: none;">💻 Mã nguồn chứng minh an toàn trên Github</a>
+            </div>
+        </div>
 
         <div class="chat-messages" id="chatMessages">
             <div class="message bot">
-                Xin chào! Tôi là chatbot AI KhangPhan, có thể giúp bạn giải đáp thắc mắc về các môn học, viết văn, tóm tắt văn bản, dịch thuật và nhiều lĩnh vực khác. Ngoài ra, AI KhangPhan còn có tính năng tạo ảnh bằng AI (chỉ hỗ trợ khi bạn đăng nhập ). Tôi có thể giúp gì cho bạn hôm nay?
-                
+                Xin chào! Tôi là chatbot KhangPhan AI , có thể giúp bạn giải đáp thắc mắc về các môn học, viết văn, tóm tắt văn bản, dịch thuật và nhiều lĩnh vực khác. Ngoài ra, KhangPhan AI  còn có tính năng tạo ảnh bằng AI (chỉ hỗ trợ khi bạn đăng nhập ). Tôi có thể giúp gì cho bạn hôm nay?
             </div>
         </div>
 
@@ -643,15 +560,17 @@
                 </label>
                 <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="handleImageSelect(event)">
 
-                <textarea id="userInput" placeholder="Hỏi AI KhangPhan ..." rows="1" oninput="autoResize(this)" onkeydown="checkEnter(event)"></textarea>
-                
+                <textarea id="userInput" placeholder="Hỏi KhangPhan AI..." rows="1" oninput="autoResize(this)" onkeydown="checkEnter(event)"></textarea>
+
                 <button class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
             </div>
         </div>
-            <div style="font-size: 12px; color: #9aa0a6; text-align: center; margin-top: 12px; margin-bottom: 12px; width: 100%;">
-    AI KhangPhan là mô hình AI và có thể mắc sai sót.
-</div>
-    
+
+        <div style="font-size: 12px; color: #9aa0a6; text-align: center; margin: 12px 0; width: 100%; flex-shrink: 0;">
+            KhangPhan AI là mô hình AI và có thể mắc sai sót.
+        </div>
+    </div>
+
     <div id="customDeleteModal" class="modal-overlay">
         <div class="modal-box">
             <h3>Bạn muốn xoá cuộc trò chuyện?</h3>
@@ -663,76 +582,77 @@
         </div>
     </div>
 
+    <div id="noticeModal" class="modal-overlay" style="display: flex;">
+      <div class="modal-box">
+        <h3>Thông báo bản trải nghiệm</h3>
+        <p>Bạn đang sử dụng bản trải nghiệm nên bạn sẽ không được lưu lịch sử trò chuyện.</p>
+        <p class="sub-text">Bạn có muốn tiếp tục vào trang web?</p>
+        <div class="modal-actions">
+          <a href="/logout" class="btn-secondary">Tiếp tục đăng nhập</a>
+          <button type="button" onclick="document.getElementById('noticeModal').style.display='none'" class="btn-primary">Có, tiếp tục</button>
+        </div>
+      </div>
+    </div>
+
     <script>
-    let currentAppVersion = null;
+        let currentAppVersion = null;
 
-    async function checkForUpdates() {
-        try {
-            const response = await fetch('/api/version?t=' + new Date().getTime());
-            if (!response.ok) return;
-            const data = await response.json();
+        async function checkForUpdates() {
+            try {
+                const response = await fetch('/api/version?t=' + Date.now());
+                if (!response.ok) return;
+                const data = await response.json();
+                if (currentAppVersion === null) {
+                    currentAppVersion = data.version;
+                } else if (currentAppVersion !== data.version) {
+                    if (confirm("KhangPhan AI  vừa có bản cập nhật mới. Bạn có muốn tải lại trang ngay không?")) {
+                        window.location.reload(true);
+                    }
+                }
+            } catch (error) {
+                console.error("Lỗi check update:", error);
+            }
+        }
+        setInterval(checkForUpdates, 30000);
 
-            if (currentAppVersion === null) {
-                currentAppVersion = data.version;
-            } else if (currentAppVersion !== data.version) {
-                if (confirm("AI KhangPhan vừa có bản cập nhật mới. Bạn có muốn tải lại trang ngay không?")) {
-                    window.location.reload(true);
+        function streamTypeText(element, text, speed = 10, onDone) {
+            let index = 0;
+            element.innerHTML = "";
+            function type() {
+                if (index < text.length) {
+                    element.innerHTML += text.charAt(index);
+                    index++;
+                    setTimeout(type, speed);
+                } else if (typeof onDone === "function") {
+                    onDone();
                 }
             }
-        } catch (error) {
-            console.error("Lỗi check update:", error);
+            type();
         }
-    }
-
-    setInterval(checkForUpdates, 30000);
-
-    function streamTypeText(element, text, speed = 10) {
-        let index = 0;
-        element.innerHTML = "";
-        
-        function type() {
-            if (index < text.length) {
-                element.innerHTML += text.charAt(index);
-                index++;
-                setTimeout(type, speed);
-            }
-        }
-        type(); 
-    }
 
         window.closeNoticeModal = function() {
-    const modal = document.getElementById('noticeModal');
-    if (modal) {
-        modal.style.display = 'none';
-    }
-}
-        function openDeleteModal(idCuaCuocTroChuyen) {
-            currentChatId = idCuaCuocTroChuyen;
-            
-            const customDeleteModal = document.getElementById("customDeleteModal");
-            if (customDeleteModal) {
-                customDeleteModal.style.display = "flex";
-            }
-        }
+            const modal = document.getElementById('noticeModal');
+            if (modal) modal.style.display = 'none';
+        };
+
         let initialId = 'chat_' + Date.now();
         let currentChatId = initialId;
-        let selectedBase64Image = null; // Xóa sạch dấu trừ "-" ở cuối dòng này đi nhé!
+        let selectedBase64Image = null;
 
-const customDeleteModal = document.getElementById("customDeleteModal");
-const modalCancelBtn = document.getElementById("modalCancelBtn");
-const modalConfirmBtn = document.getElementById("modalConfirmBtn");
-const chatContainer = document.getElementById("chatMessages") || document.querySelector(".chat-messages"); // Đã sửa lại đúng ID "chatMessages"
+        const customDeleteModal = document.getElementById("customDeleteModal");
+        const modalCancelBtn = document.getElementById("modalCancelBtn");
+        const modalConfirmBtn = document.getElementById("modalConfirmBtn");
 
-if (modalCancelBtn) {
-    modalCancelBtn.addEventListener("click", () => {
-        customDeleteModal.style.display = "none";
-    });
-}
- 
+        if (modalCancelBtn && customDeleteModal) {
+            modalCancelBtn.addEventListener("click", () => {
+                customDeleteModal.style.display = "none";
+            });
+        }
+
         let sessions = {
-            [initialId]: { 
-                title: "Lời chào", 
-                messages: [{ role: 'bot', text: "Chào bạn! Tôi có thể giúp gì cho bạn hôm nay?" }] 
+            [initialId]: {
+                title: "Lời chào",
+                messages: [{ role: 'bot', text: "Chào bạn! Tôi có thể giúp gì cho bạn hôm nay?" }]
             }
         };
 
@@ -752,11 +672,9 @@ if (modalCancelBtn) {
 
         function updateThemeIcon(isLight) {
             const icon = document.getElementById('themeIcon');
-            if (isLight) {
-                icon.className = "fa-solid fa-sun";
-            } else {
-                icon.className = "fa-solid fa-moon";
-            }
+            const text = document.getElementById('themeText');
+            if (icon) icon.className = isLight ? "fa-solid fa-sun" : "fa-solid fa-moon";
+            if (text) text.textContent = isLight ? "Sáng" : "Giao diện";
         }
 
         function toggleSidebar() {
@@ -790,8 +708,7 @@ if (modalCancelBtn) {
 
         document.getElementById('userInput').addEventListener('paste', function(event) {
             const items = (event.clipboardData || event.originalEvent.clipboardData).items;
-            for (let index in items) {
-                const item = items[index];
+            for (const item of items) {
                 if (item.kind === 'file' && item.type.includes('image/')) {
                     const blob = item.getAsFile();
                     const reader = new FileReader();
@@ -807,15 +724,14 @@ if (modalCancelBtn) {
 
         function handleImageSelect(event) {
             const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    selectedBase64Image = e.target.result;
-                    document.getElementById('imagePreview').src = selectedBase64Image;
-                    document.getElementById('imagePreviewContainer').classList.add('active');
-                };
-                reader.readAsDataURL(file);
-            }
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                selectedBase64Image = e.target.result;
+                document.getElementById('imagePreview').src = selectedBase64Image;
+                document.getElementById('imagePreviewContainer').classList.add('active');
+            };
+            reader.readAsDataURL(file);
         }
 
         function removeSelectedImage() {
@@ -830,12 +746,44 @@ if (modalCancelBtn) {
                 title: "Cuộc trò chuyện mới",
                 messages: [{ role: 'bot', text: "Chào bạn! Tôi có thể giúp gì cho bạn hôm nay?" }]
             };
-            
-            const chatMessages = document.getElementById('chatMessages');
-            chatMessages.innerHTML = `
+            document.getElementById('chatMessages').innerHTML = `
                 <div class="message bot">Chào bạn! Tôi có thể giúp gì cho bạn hôm nay?</div>
             `;
             renderSessions(sessions);
+        }
+
+        function showCustomDeleteModal() {
+            return new Promise((resolve) => {
+                if (!customDeleteModal || !modalCancelBtn || !modalConfirmBtn) {
+                    resolve(true);
+                    return;
+                }
+                customDeleteModal.style.display = 'flex';
+                const handleCancel = () => {
+                    customDeleteModal.style.display = 'none';
+                    cleanup();
+                    resolve(false);
+                };
+                const handleConfirm = () => {
+                    customDeleteModal.style.display = 'none';
+                    cleanup();
+                    resolve(true);
+                };
+                const cleanup = () => {
+                    modalCancelBtn.removeEventListener('click', handleCancel);
+                    modalConfirmBtn.removeEventListener('click', handleConfirm);
+                };
+                modalCancelBtn.addEventListener('click', handleCancel);
+                modalConfirmBtn.addEventListener('click', handleConfirm);
+            });
+        }
+
+        async function deleteChat(chatId) {
+            const ok = await showCustomDeleteModal();
+            if (!ok) return;
+            delete sessions[chatId];
+            if (currentChatId === chatId) startNewChat();
+            else renderSessions(sessions);
         }
 
         function renderSessions(sessionList) {
@@ -847,158 +795,82 @@ if (modalCancelBtn) {
                 const historyItem = document.createElement('div');
                 historyItem.className = `history-item ${isActive}`;
                 historyItem.onclick = () => switchChat(id, sessionList);
-                
                 historyItem.innerHTML = `
                     <i class="fa-regular fa-message"></i>
                     <span class="history-text">${sessionData.title || 'Cuộc trò chuyện mới'}</span>
                     <div class="history-actions" onclick="event.stopPropagation()">
-                        <button title="Đổi tên" onclick="renameChat('${id}')"><i class="fa-solid fa-pen"></i></button>
+                        <button title="Xoá cuộc trò chuyện" onclick="deleteChat('${id}')"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 `;
                 chatHistoryContainer.appendChild(historyItem);
             }
         }
 
-function switchChat(chatId, sessionList) {
-    if (Array.isArray(chatId)) {
-        if (chatId.length > 0) {
-            chatId = chatId[0]; 
-        } else {
-            document.getElementById('chatMessages').innerHTML = '';
-            return;
-        }
-    }
-
-    currentChatId = chatId;
-    const chatMessages = document.getElementById('chatMessages');
-    chatMessages.innerHTML = '';
-
-    if (sessionList[chatId] && sessionList[chatId].messages) {
-        sessionList[chatId].messages.forEach(msg => {
-            const msgDiv = document.createElement('div');
-            msgDiv.className = msg.role === 'user' ? 'message user' : 'message bot';
-            
-            if (msg.image) {
-                msgDiv.innerHTML = `${msg.text ? msg.text + '<br>' : ''}<img src="${msg.image}" alt="Uploaded image">`;
-            } else {
-                msgDiv.textContent = msg.text;
+        function switchChat(chatId, sessionList) {
+            if (Array.isArray(chatId)) {
+                if (chatId.length > 0) chatId = chatId[0];
+                else {
+                    document.getElementById('chatMessages').innerHTML = '';
+                    return;
+                }
             }
-            chatMessages.appendChild(msgDiv);
-        });
-    }
-    
-    renderSessions(sessionList);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-}
+            currentChatId = chatId;
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '';
 
-        function renameChat(chatId) {
-            const currentTitle = sessions[chatId]?.title || "Cuộc trò chuyện mới";
-            const newTitle = prompt("Nhập tên mới cho đoạn chat:", currentTitle);
-            if (newTitle !== null && newTitle.trim() !== "") {
-                sessions[chatId].title = newTitle.trim();
-                renderSessions(sessions);
-            }
-        }
-
-        function showCustomDeleteModal() {
-            return new Promise((resolve) => {
-                const modal = document.getElementById('customDeleteModal');
-                const cancelBtn = document.getElementById('modalCancelBtn');
-                const confirmBtn = document.getElementById('modalConfirmBtn');
-
-                modal.style.display = 'flex';
-
-                const handleCancel = () => {
-                    modal.style.display = 'none';
-                    cleanup();
-                    resolve(false);
-                };
-
-                const handleConfirm = () => {
-                    modal.style.display = 'none';
-                    cleanup();
-                    resolve(true);
-                };
-
-                const cleanup = () => {
-                    cancelBtn.removeEventListener('click', handleCancel);
-                    confirmBtn.removeEventListener('click', handleConfirm);
-                };
-
-                cancelBtn.addEventListener('click', handleCancel);
-                confirmBtn.addEventListener('click', handleConfirm);
-            });
-        }
-
-       async function deleteChat(chatId) {
-    if (Object.keys(sessions).length <= 1) {
-        alert("Bạn phải giữ lại ít nhất một cuộc trò chuyện!");
-        return;
-    }
-    const isConfirmed = await showCustomDeleteModal();
-    if (!isConfirmed) return;
-
-    try {
-        const response = await fetch("/api/delete_chat", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ chat_id: chatId })
-        });
-
-        if (!response.ok) throw new Error(`Lỗi máy chủ: ${response.status}`);
-
-        const data = await response.json();
-        if (data.success && data.sessions) {
-            sessions = data.sessions;
-            
-            if (currentChatId === chatId) {
-                const remainingIds = Object.keys(sessions);
-                switchChat(remainingIds, sessions);
-            } else {
-                renderSessions(sessions);
-            }
-            console.log("Đã xóa cuộc trò chuyện trên database thành công!");
-        } else {
-            alert("Xóa thất bại: " + (data.error || "Lỗi không xác định"));
-        }
-    } catch (err) {
-        console.error("Lỗi khi kết nối API xóa chat:", err);
-        alert("Không thể kết nối đến máy chủ để thực hiện xóa!");
-    }
-}
-        document.addEventListener("DOMContentLoaded", () => {
-            const sendBtn = document.querySelector('.send-btn');
-            if (sendBtn) {
-                // Xóa bỏ mọi sự kiện click cũ để tránh bị lặp lệnh gửi
-                const newSendBtn = sendBtn.cloneNode(true);
-                sendBtn.parentNode.replaceChild(newSendBtn, sendBtn);
-                
-                newSendBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    sendMessage();
+            if (sessionList[chatId]?.messages) {
+                sessionList[chatId].messages.forEach(msg => {
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = msg.role === 'user' ? 'message user' : 'message bot';
+                    if (msg.image) {
+                        msgDiv.innerHTML = `${msg.text ? msg.text + '<br>' : ''}<img src="${msg.image}" alt="Uploaded image">`;
+                    } else {
+                        msgDiv.textContent = msg.text;
+                    }
+                    chatMessages.appendChild(msgDiv);
                 });
             }
-        });
+            renderSessions(sessionList);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
 
-        function checkEnter(event) {
-            if (event.key === 'Enter' && !event.shiftKey) {
-                event.preventDefault(); 
-                sendMessage(); 
-            }
+        function attachSnowTyping(el) {
+            el.classList.add("kp-snow-msg");
+            el.innerHTML = `
+                <span class="kp-snow-group" aria-hidden="true">
+                    <svg class="kp-snowflake s1" viewBox="0 0 36 36" fill="none">
+                        <g stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 4V32M4 18H32M8.1 8.1L27.9 27.9M27.9 8.1L8.1 27.9" />
+                            <path d="M14 7.5L18 11.5L22 7.5M14 28.5L18 24.5L22 28.5" />
+                            <path d="M7.5 14L11.5 18L7.5 22M28.5 14L24.5 18L28.5 22" />
+                        </g>
+                    </svg>
+                    <svg class="kp-snowflake s2" viewBox="0 0 36 36" fill="none">
+                        <g stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 4V32M4 18H32M8.1 8.1L27.9 27.9M27.9 8.1L8.1 27.9" />
+                            <path d="M14 7.5L18 11.5L22 7.5M14 28.5L18 24.5L22 28.5" />
+                            <path d="M7.5 14L11.5 18L7.5 22M28.5 14L24.5 18L28.5 22" />
+                        </g>
+                    </svg>
+                    <svg class="kp-snowflake s3" viewBox="0 0 36 36" fill="none">
+                        <g stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 4V32M4 18H32M8.1 8.1L27.9 27.9M27.9 8.1L8.1 27.9" />
+                            <path d="M14 7.5L18 11.5L22 7.5M14 28.5L18 24.5L22 28.5" />
+                            <path d="M7.5 14L11.5 18L7.5 22M28.5 14L24.5 18L28.5 22" />
+                        </g>
+                    </svg>
+                </span>
+            `;
+            return () => el.classList.remove("kp-snow-msg");
         }
 
         async function sendMessage() {
             const input = document.getElementById('userInput');
             const messageText = input.value.trim();
             const currentImg = selectedBase64Image;
-
             if (!messageText && !currentImg) return;
 
             const chatMessages = document.getElementById('chatMessages');
-            
             const userMsg = document.createElement('div');
             userMsg.className = 'message user';
             if (currentImg) {
@@ -1014,7 +886,9 @@ function switchChat(chatId, sessionList) {
             sessions[currentChatId].messages.push({ role: 'user', text: messageText, image: currentImg });
 
             if (sessions[currentChatId].messages.filter(m => m.role === 'user').length === 1) {
-                sessions[currentChatId].title = (messageText || "Hình ảnh").length > 25 ? (messageText || "Hình ảnh").substring(0, 25) + '...' : (messageText || "Hình ảnh");
+                sessions[currentChatId].title = (messageText || "Hình ảnh").length > 25
+                    ? (messageText || "Hình ảnh").substring(0, 25) + '...'
+                    : (messageText || "Hình ảnh");
             }
 
             input.value = '';
@@ -1024,57 +898,42 @@ function switchChat(chatId, sessionList) {
 
             const botMsg = document.createElement('div');
             botMsg.className = 'message bot';
-            botMsg.textContent = "Đang suy nghĩ...";
+            const stopSnowTyping = attachSnowTyping(botMsg);
             chatMessages.appendChild(botMsg);
             chatMessages.scrollTop = chatMessages.scrollHeight;
 
             try {
-                    const response = await fetch('/api/chat/guest', {
+                const response = await fetch('/api/chat/guest', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ message: messageText, image: currentImg, chat_id: currentChatId })
                 });
 
-                if (!response.ok) {
-                    throw new Error(`Lỗi máy chủ: ${response.status}`);
-                }
-
+                if (!response.ok) throw new Error(`Lỗi máy chủ: ${response.status}`);
                 const data = await response.json();
-                
+                stopSnowTyping();
+
                 if (data.response) {
-                streamTypeText(botMsg, data.response, 15);
+                    streamTypeText(botMsg, data.response, 15, () => {
+                        if (typeof marked !== 'undefined') {
+                            botMsg.innerHTML = marked.parse(data.response);
+                        }
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    });
                     sessions[currentChatId].messages.push({ role: 'bot', text: data.response });
                 } else {
                     botMsg.textContent = "Xin lỗi, tôi không nhận được phản hồi từ hệ thống.";
                     sessions[currentChatId].messages.push({ role: 'bot', text: botMsg.textContent });
                 }
-
-                if (data.sessions) {
-                    sessions = data.sessions;
-                }
-
                 renderSessions(sessions);
-
             } catch (error) {
+                stopSnowTyping();
                 console.error("Lỗi khi chat:", error);
-                botMsg.textContent = "⚠️ Lỗi kết nối hoặc lỗi xử lý từ máy chủ AI KhangPhan!";
+                botMsg.textContent = "⚠️ Lỗi kết nối hoặc lỗi xử lý từ máy chủ KhangPhan AI!";
                 sessions[currentChatId].messages.push({ role: 'bot', text: botMsg.textContent });
             }
-            
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
     </script>
-
-    <div id="noticeModal" class="modal-overlay" style="display: flex;">
-      <div class="modal-box">
-        <h3>Thông báo bản trải nghiệm</h3>
-        <p>Bạn đang sử dụng bản trải nghiệm nên bạn sẽ không được lưu lịch sử trò chuyện.</p>
-        <p class="sub-text">Bạn có muốn tiếp tục vào trang web?</p>
-        <div class="modal-actions">
-          <a href="/logout" class="btn-secondary">Tiếp tục đăng nhập</a>
-          <button onclick="closeNoticeModal()" class="btn-primary">Có, tiếp tục</button>
-        </div>
-      </div>
-    </div>
 </body>
 </html>
