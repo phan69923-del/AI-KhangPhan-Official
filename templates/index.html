@@ -1,22 +1,25 @@
-# Bản quyền: Mã nguồn thuộc về KhangPhan (Phan Tăng Hoàng Khang)
-# Nguồn: Vui lòng ghi rõ nguồn khi trích dẫn hoặc nhắc đến 
-# Chủ sở hữu bản quyền: Thuộc về KhangPhan (Phan Tăng Hoàng Khang) 
-# Phạm vi chia sẻ: Code chia sẻ để tham khảo, vui lòng không sao chép sử dụng trái phép 
-#Copyright: All rights reserved by KhangPhan (Phan Tăng Hoàng Khang).
-#Source: Please give proper credit when referencing or mentioning.
-#Copyright Owner: Belongs to KhangPhan (Phan Tăng Hoàng Khang)
-#Sharing Scope: Shared for reference only, please do not copy for unauthorized use.
+<!--
+  Bản quyền: Mã nguồn thuộc về KhangPhan (Phan Tăng Hoàng Khang)
+  Nguồn: Vui lòng ghi rõ nguồn khi trích dẫn hoặc nhắc đến
+  Chủ sở hữu bản quyền: Thuộc về KhangPhan (Phan Tăng Hoàng Khang)
+  Phạm vi chia sẻ: Code chia sẻ để tham khảo, vui lòng không sao chép sử dụng trái phép
+
+  Copyright: All rights reserved by KhangPhan (Phan Tăng Hoàng Khang).
+  Source: Please give proper credit when referencing or mentioning.
+  Copyright Owner: Belongs to KhangPhan (Phan Tăng Hoàng Khang)
+  Sharing Scope: Shared for reference only, please do not copy for unauthorized use.
+-->
 
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta name="author" content="Khang Phan (Phan Tăng Hoàng Khang)">
-    <meta name="description" content="AI KhangPhan - Dự án web AI phát triển bởi Khang Phan tên đầy đủ là Phan Tăng Hoàng Khang, lớp 7, P.Long Khánh,TP. Đồng Nai.">
+    <meta name="description" content="KhangPhan AI - Dự án web AI phát triển bởi Khang Phan tên đầy đủ là Phan Tăng Hoàng Khang, lớp 7, P.Long Khánh,TP. Đồng Nai.">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI KhangPhan - Trợ lý ảo thông minh</title>
-    <meta name="description" content="AI KhangPhan - Trợ lý ảo thông minh Thứ Nhì THẾ GIỚII">
+    <title>KhangPhan AI - Trợ lý ảo thông minh</title>
+    <meta name="description" content="KhangPhan AI - Trợ lý ảo thông minh Thứ Nhì THẾ GIỚII">
     <meta name="google-site-verification" content="T2NIc1GjEv1-enzeHdfdXPBLU5-QT9UWrViQRTYAKxc" />
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -66,7 +69,7 @@
             background-color: var(--bg-body);
             color: var(--text-main);
             display: flex;
-            height: 100dvh;
+            height: 100vh;
             overflow: hidden;
             transition: background 0.3s, color 0.3s;
         }
@@ -93,7 +96,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            height: 100vh;
+            height: 100dvh;
             position: fixed;
             left: 0;
             top: 0;
@@ -229,6 +232,18 @@
         align-items: center;
         z-index: 9999; 
         }
+        #customNoticeModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
 
 
         .history-actions button {
@@ -258,11 +273,10 @@
         }
 
         .footer-actions {
-            display: flex;
+            display: none;
             gap: 8px;
             margin-top: 10px;
         }
-
         .footer-btn {
             flex: 1;
             display: flex;
@@ -284,13 +298,28 @@
         .footer-btn:hover {
             background-color: var(--btn-hover);
         }
+        .sidebar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .sidebar-actions .footer-btn {
+            flex: 1 1 0;
+            width: auto;
+            min-width: 0;
+            padding: 8px 10px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
 
         .main-chat {
             margin-left: 260px;
             width: calc(100% - 260px);
             display: flex;
             flex-direction: column;
-            height: 100vh;
+            height: 100dvh;
             overflow: hidden;
             background-color: var(--bg-body);
             transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s;
@@ -302,18 +331,48 @@
         }
 
         .chat-header {
-            padding: 16px 24px;
+            padding: 12px 20px;
             font-size: 16px;
             font-weight: 500;
             color: var(--text-muted);
             border-bottom: 1px solid var(--border-sidebar);
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 12px;
             transition: border-color 0.3s;
             flex-shrink: 0;
         }
-
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .header-actions .footer-btn {
+            flex: 0 0 auto;
+            padding: 7px 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        
+        @media (max-width: 768px) {
+            .chat-header {
+                padding: 10px 14px;
+            }
+            .header-actions .footer-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+        }
         .sidebar-toggle-btn {
             background: none;
             border: none;
@@ -348,14 +407,14 @@
             width: 100%;
             margin: 0 auto;
         }
-
         .message {
             padding: 12px 16px;
             border-radius: 18px;
+            width: fit-content;
             max-width: 80%;
+            min-width: 0;
             line-height: 1.5;
             font-size: 15px;
-            word-wrap: break-word;
         }
 
         .message.user {
@@ -627,55 +686,109 @@
     0% { left: -100%; }
     100% { left: 100%; }
 }
+.message.bot.kp-snow-msg {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 14px;
+}
 
+.kp-snow-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.kp-snowflake {
+    width: 20px;
+    height: 20px;
+    transform-origin: center;
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
+    animation: kpSnowHop 1.3s ease-in-out infinite;
+}
+
+.kp-snowflake.s2 {
+    width: 17px;
+    height: 17px;
+    animation-delay: 0.2s;
+}
+
+.kp-snowflake.s3 {
+    width: 20px;
+    height: 20px;
+    animation-delay: 0.4s;
+}
+
+@keyframes kpSnowHop {
+    0%, 100% {
+        transform: translateY(2px) rotate(0deg) scale(0.92);
+        opacity: 0.8;
+    }
+    45% {
+        transform: translateY(-7px) rotate(60deg) scale(1.08);
+        opacity: 1;
+    }
+    75% {
+        transform: translateY(0px) rotate(90deg) scale(1);
+        opacity: 0.92;
+    }
+}
     </style>
 </head>
 <body>
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
-    <div class="sidebar" id="sidebar">
+      <div class="sidebar" id="sidebar">
         <div class="sidebar-top">
             <div class="sidebar-logo-container">
                 <div class="sidebar-logo-left">
                     <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="sidebar-logo-img">
-                    <span>AI KhangPhan</span>
+                    <span>KhangPhan AI</span>
                 </div>
                 <button class="sidebar-close-btn" onclick="toggleSidebar()">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <button class="new-chat-btn" onclick="startNewChat()">
-                <i class="fa-solid fa-plus"></i> Cuộc trò chuyện mới
-            </button>
-        </div>
-        
-        <div class="chat-history" id="chatHistory">
-        </div>
 
-        <div class="sidebar-footer">
-            <div> Khang Phan WorkSpace </div>
-            <div class="footer-actions">
-                <button class="footer-btn" id="themeToggleBtn" onclick="toggleTheme()">
-                    <i class="fa-solid fa-moon" id="themeIcon"></i> <span id="themeText">Giao diện</span>
+            <div class="sidebar-actions">
+                <button type="button" class="footer-btn" onclick="toggleTheme()">
+                    <i id="themeIcon" class="fa-solid fa-moon"></i>
+                    <span>Giao diện</span>
                 </button>
-                <a href="/logout" class="footer-btn">
-                    <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+                <a href="/logout" class="footer-btn" id="authExitBtn">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>{{ 'Thoát trải nghiệm' if is_guest else 'Đăng xuất' }}</span>
                 </a>
             </div>
+
+            <button class="new-chat-btn" onclick="startNewChat()">
+                <i class="fa-solid fa-plus"></i>Cuộc trò chuyện mới
+            </button>
+        </div>
+
+        <div class="chat-history" id="chatHistory"></div>
+
+        <div class="sidebar-footer">
+            <div>Khang Phan WorkSpace</div>
         </div>
     </div>
 
     <div class="main-chat" id="mainChat">
         <div class="chat-header">
-            <button class="sidebar-toggle-btn" onclick="toggleSidebar()">
-                <img id="toggleIcon" src="/static/icon_mo.png" alt="Toggle Sidebar">
-            </button>
+            <div class="header-left">
+                <button class="sidebar-toggle-btn" onclick="toggleSidebar()">
+                    <img id="toggleIcon" src="/static/icon_mo.png" alt="Toggle Sidebar">
+                </button>
+            </div>
         </div>
 
        <div class="chat-messages" id="chatMessages">
             <div class="message bot" id="welcomeGreeting">
                 {% if user_name %}
-                    Chào <strong>{{ user_name }}</strong>! Tôi có thể giúp gì cho bạn hôm nay?
+                    ❄️Chào <strong>{{ user_name }}</strong>! Chúc bạn một mùa Noel dzui zẻ nhóo🌟🎄🎁	
                 {% else %}
                     Chào bạn! Tôi có thể giúp gì cho bạn hôm nay?
                 {% endif %}
@@ -698,28 +811,70 @@
             </button>
 
 
-                <textarea id="userInput" placeholder="Hỏi AI KhangPhan ..." rows="1" oninput="autoResize(this)" onkeydown="checkEnter(event)"></textarea>
+                <textarea id="userInput" placeholder="Hỏi KhangPhan AI..." rows="1" oninput="autoResize(this)" onkeydown="checkEnter(event)"></textarea>
                 
                 <button class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
             </div>
         </div>
         <div style="font-size: 12px; color: #9aa0a6; text-align: center; margin-top: 12px; margin-bottom: 12px; width: 100%;">
-    AI KhangPhan là mô hình AI và có thể mắc sai sót.
+    KhangPhan AI là mô hình AI và có thể mắc sai sót.
 </div>
     </div>
 
     <div id="customDeleteModal" class="modal-overlay">
         <div class="modal-box">
             <h3>Bạn muốn xoá cuộc trò chuyện?</h3>
-            <p>Thao tác này sẽ xoá các câu lệnh, câu trả lời và ý kiến phản hồi khỏi Hoạt động của bạn trên AI KhangPhan cũng như nội dung bạn đã tạo.!</p>
+            <p>Thao tác này sẽ xoá các câu lệnh, câu trả lời và ý kiến phản hồi khỏi Hoạt động của bạn trên KhangPhan AI cũng như nội dung bạn đã tạo.!</p>
             <div class="modal-actions">
                 <button id="modalCancelBtn" class="btn-cancel">Huỷ</button>
                 <button id="modalConfirmBtn" class="btn-delete">Xoá</button>
             </div>
         </div>
     </div>
+    <div id="customNoticeModal" class="modal-overlay">
+      <div class="modal-box">
+        <h3 id="noticeModalTitle">Thông báo</h3>
+        <p id="noticeModalDesc"></p>
+        <div class="modal-actions">
+          <button id="noticeModalOkBtn" type="button" class="btn-delete">Đã hiểu</button>
+        </div>
+      </div>
+    </div>
 
 <script>
+    function closeNoticeModal() {
+    const modal = document.getElementById("customNoticeModal");
+    if (modal) {
+        modal.style.display = "none";
+    }
+}
+
+function openNoticeModal(title, desc, onClose) {
+    const modal = document.getElementById("customNoticeModal");
+    const titleEl = document.getElementById("noticeModalTitle");
+    const descEl = document.getElementById("noticeModalDesc");
+    const okBtn = document.getElementById("noticeModalOkBtn");
+
+    if (!modal || !titleEl || !descEl || !okBtn) return;
+
+    titleEl.textContent = title;
+    descEl.textContent = desc;
+    modal.style.display = "flex";
+
+    const handleClose = () => {
+        closeNoticeModal();
+        okBtn.removeEventListener("click", handleClose);
+        modal.removeEventListener("click", handleBackdrop);
+        if (typeof onClose === "function") onClose();
+    };
+
+    const handleBackdrop = (e) => {
+        if (e.target === modal) handleClose();
+    };
+
+    okBtn.addEventListener("click", handleClose);
+    modal.addEventListener("click", handleBackdrop);
+}
     let currentAppVersion = null;
 
     async function checkForUpdates() {
@@ -731,7 +886,7 @@
             if (currentAppVersion === null) {
                 currentAppVersion = data.version;
             } else if (currentAppVersion !== data.version) {
-                if (confirm("AI KhangPhan vừa có bản cập nhật mới cực xịn! Bạn có muốn tải lại trang ngay không?")) {
+                if (confirm("KhangPhan AI vừa có bản cập nhật mới cực xịn! Bạn có muốn tải lại trang ngay không?")) {
                     window.location.reload(true);
                 }
             }
@@ -755,13 +910,6 @@
         }
         type(); 
     }
-
-        function closeNoticeModal() {
-    const modal = document.getElementById('noticeModal');
-    if (modal) {
-        modal.style.display = 'none';
-    }
-}
         function openDeleteModal(idCuaCuocTroChuyen) {
             currentChatId = idCuaCuocTroChuyen;
             
@@ -1221,6 +1369,35 @@ async function deleteChat(chatId) {
                 sendMessage();
             }
         }
+        function attachSnowTyping(el) {
+    el.classList.add("kp-snow-msg");
+    el.innerHTML = `
+        <span class="kp-snow-group" aria-hidden="true">
+            <svg class="kp-snowflake s1" viewBox="0 0 36 36" fill="none">
+                <g stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 4V32M4 18H32M8.1 8.1L27.9 27.9M27.9 8.1L8.1 27.9" />
+                    <path d="M14 7.5L18 11.5L22 7.5M14 28.5L18 24.5L22 28.5" />
+                    <path d="M7.5 14L11.5 18L7.5 22M28.5 14L24.5 18L28.5 22" />
+                </g>
+            </svg>
+            <svg class="kp-snowflake s2" viewBox="0 0 36 36" fill="none">
+                <g stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 4V32M4 18H32M8.1 8.1L27.9 27.9M27.9 8.1L8.1 27.9" />
+                    <path d="M14 7.5L18 11.5L22 7.5M14 28.5L18 24.5L22 28.5" />
+                    <path d="M7.5 14L11.5 18L7.5 22M28.5 14L24.5 18L28.5 22" />
+                </g>
+            </svg>
+            <svg class="kp-snowflake s3" viewBox="0 0 36 36" fill="none">
+                <g stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 4V32M4 18H32M8.1 8.1L27.9 27.9M27.9 8.1L8.1 27.9" />
+                    <path d="M14 7.5L18 11.5L22 7.5M14 28.5L18 24.5L22 28.5" />
+                    <path d="M7.5 14L11.5 18L7.5 22M28.5 14L24.5 18L28.5 22" />
+                </g>
+            </svg>
+        </span>
+    `;
+    return () => el.classList.remove("kp-snow-msg");
+}
 
         async function sendMessage() {
             const input = document.getElementById('userInput');
@@ -1256,7 +1433,7 @@ async function deleteChat(chatId) {
 
             const botMsg = document.createElement('div');
             botMsg.className = 'message bot';
-            botMsg.textContent = "Đang suy nghĩ...";
+            const stopSnowTyping = attachSnowTyping(botMsg);
             chatMessages.appendChild(botMsg);
             chatMessages.scrollTop = chatMessages.scrollHeight;
 
@@ -1272,6 +1449,7 @@ async function deleteChat(chatId) {
                 }
 
                 const data = await response.json();
+                stopSnowTyping();
                 
                 if (data.response) {
                     streamTypeText(botMsg, data.response, 15);
@@ -1289,7 +1467,8 @@ async function deleteChat(chatId) {
 
             } catch (error) {
                 console.error("Lỗi khi chat:", error);
-                botMsg.textContent = "⚠️ Lỗi kết nối hoặc lỗi xử lý từ máy chủ AI KhangPhan!";
+                stopSnowTyping();
+                botMsg.textContent = "⚠️ Lỗi kết nối hoặc lỗi xử lý từ máy chủ KhangPhan AI!";
                 sessions[currentChatId].messages.push({ role: 'bot', text: botMsg.textContent });
             }
             
@@ -1298,10 +1477,15 @@ async function deleteChat(chatId) {
 document.getElementById("btn-generate-image").addEventListener("click", async () => {
     const inputEl = document.getElementById("userInput");
     const prompt = inputEl.value.trim();
-    
+
     if (!prompt) {
-        alert("Bạn hãy nhập mô tả bức ảnh muốn vẽ vào ô nhập chat trước khi bấm nút vẽ ảnh nhé!");
-        inputEl.focus();
+        openNoticeModal(
+            "Chưa nhập mô tả ảnh",
+            "Bạn hãy nhập mô tả bức ảnh muốn vẽ vào ô nhập chat trước khi bấm nút vẽ ảnh nhé!",
+            () => {
+                inputEl.focus();
+            }
+        );
         return;
     }
 
@@ -1315,7 +1499,7 @@ document.getElementById("btn-generate-image").addEventListener("click", async ()
 
     const botMsg = document.createElement("div");
     botMsg.className = "message bot";
-        botMsg.innerHTML = `
+    botMsg.innerHTML = `
         <div style="font-size: 14px; opacity: 0.85; margin-bottom: 6px;">
             <i class="fa-solid fa-wand-magic-sparkles"></i> Đang tạo hình ảnh bằng KP-Art Intelligence... (chờ chíuuuuu)
         </div>
@@ -1335,7 +1519,7 @@ document.getElementById("btn-generate-image").addEventListener("click", async ()
         if (data.status === "success") {
             botMsg.innerHTML = `
                 <div style="margin-bottom: 8px;">✨ <b>Đã vẽ xong bức ảnh theo yêu cầu của bạn:</b></div>
-                <img src="${data.image}" alt="AI KhangPhan Art" style="max-width: 100%; border-radius: 12px; display: block; margin-top: 6px;" />
+                <img src="${data.image}" alt="KhangPhan AI Art" style="max-width: 100%; border-radius: 12px; display: block; margin-top: 6px;" />
                 <div style="margin-top: 10px;">
                     <a href="${data.image}" download="AI-KhangPhan-${Date.now()}.jpg" 
                        style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: #10a37f; color: #fff; text-decoration: none; border-radius: 8px; font-size: 13px; font-weight: 500;">
@@ -1351,7 +1535,6 @@ document.getElementById("btn-generate-image").addEventListener("click", async ()
     }
     chatMessages.scrollTop = chatMessages.scrollHeight;
 });
-
     </script>
 </body>
 </html>
