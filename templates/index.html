@@ -417,23 +417,35 @@
             font-size: 15px;
         }
 
-        .message.user {
-            background-color: var(--user-bg);
-            align-self: flex-end;
-            color: var(--text-main);
-            border-bottom-right-radius: 4px;
-        }
-
+        .message.user,
         .message.bot {
+            background-color: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 4px 0;
+            color: var(--text-main);
             overflow-wrap: anywhere;
             word-break: break-word;
         }
         
-        .message.bot > :first-child {
+        .message.user {
+            align-self: flex-end;
+            max-width: min(80%, 680px);
+            text-align: right;
+        }
+        
+        .message.bot {
+            align-self: flex-start;
+            max-width: min(85%, 780px);
+        }
+        
+        .message.bot > :first-child,
+        .message.user > :first-child {
             margin-top: 0;
         }
         
-        .message.bot > :last-child {
+        .message.bot > :last-child,
+        .message.user > :last-child {
             margin-bottom: 0;
         }
         
@@ -450,12 +462,17 @@
         }
         
         .message.bot pre {
-            background: rgba(0, 0, 0, 0.35);
+            background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border-sidebar);
             border-radius: 10px;
             padding: 12px 14px;
             overflow-x: auto;
             max-width: 100%;
+            text-align: left;
+        }
+        
+        body.light-mode .message.bot pre {
+            background: rgba(0, 0, 0, 0.04);
         }
         
         .message.bot :not(pre) > code {
@@ -466,6 +483,10 @@
             font-size: 0.9em;
         }
         
+        body.light-mode .message.bot :not(pre) > code {
+            background: rgba(0, 0, 0, 0.06);
+        }
+        
         .message.bot pre code {
             background: transparent;
             padding: 0;
@@ -473,7 +494,6 @@
             font-size: 0.9em;
             white-space: pre;
         }
-
         .message img {
             max-width: 100%;
             border-radius: 8px;
