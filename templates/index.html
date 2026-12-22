@@ -425,11 +425,53 @@
         }
 
         .message.bot {
-            background-color: var(--bot-bg);
-            align-self: flex-start;
-            color: var(--text-main);
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        
+        .message.bot > :first-child {
+            margin-top: 0;
+        }
+        
+        .message.bot > :last-child {
+            margin-bottom: 0;
+        }
+        
+        .message.bot p,
+        .message.bot ul,
+        .message.bot ol,
+        .message.bot pre {
+            margin: 8px 0;
+        }
+        
+        .message.bot ul,
+        .message.bot ol {
+            padding-left: 20px;
+        }
+        
+        .message.bot pre {
+            background: rgba(0, 0, 0, 0.35);
             border: 1px solid var(--border-sidebar);
-            border-bottom-left-radius: 4px;
+            border-radius: 10px;
+            padding: 12px 14px;
+            overflow-x: auto;
+            max-width: 100%;
+        }
+        
+        .message.bot :not(pre) > code {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 2px 5px;
+            border-radius: 5px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.9em;
+        }
+        
+        .message.bot pre code {
+            background: transparent;
+            padding: 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.9em;
+            white-space: pre;
         }
 
         .message img {
@@ -1535,6 +1577,23 @@ document.getElementById("btn-generate-image").addEventListener("click", async ()
     }
     chatMessages.scrollTop = chatMessages.scrollHeight;
 });
+      function renderBotMarkdown(el, rawText, { isStreaming = false } = {}) {
+    const normalized = String(rawText || '').replace(/\r\n/g, '\n');
+
+    if (isStreaming) {
+        el.style.whiteSpace = 'pre-wrap';
+        el.textContent = normalized;
+        return;
+    }
+
+    el.style.whiteSpace = 'normal';
+    if (window.marked && typeof window.marked.parse === 'function') {
+        el.innerHTML = window.marked.parse(normalized, { breaks: true, gfm: true });
+    } else {
+        el.style.whiteSpace = 'pre-wrap';
+        el.textContent = normalized;
+    }
+}
     </script>
 </body>
 </html>
