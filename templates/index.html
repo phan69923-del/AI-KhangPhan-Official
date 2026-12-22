@@ -15,7 +15,6 @@
 <head>
     <meta name="author" content="Khang Phan (Phan Tăng Hoàng Khang)">
     <meta name="description" content="KhangPhan AI - Dự án web AI phát triển bởi Khang Phan tên đầy đủ là Phan Tăng Hoàng Khang, lớp 7, P.Long Khánh,TP. Đồng Nai.">
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KhangPhan AI - Trợ lý ảo thông minh</title>
@@ -24,6 +23,12 @@
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+    <script>
+    if (!window.marked) {
+      document.write('<script src="https://unpkg.com/marked@12.0.2/marked.min.js"><\/script>');
+    }
+  </script>
 
     <style>
         * {
