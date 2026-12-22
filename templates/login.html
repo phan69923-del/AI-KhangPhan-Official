@@ -1,30 +1,43 @@
-# Bản quyền: Mã nguồn thuộc về KhangPhan (Phan Tăng Hoàng Khang)
-# Nguồn: Vui lòng ghi rõ nguồn khi trích dẫn hoặc nhắc đến 
-# Chủ sở hữu bản quyền: Thuộc về KhangPhan (Phan Tăng Hoàng Khang) 
-# Phạm vi chia sẻ: Code chia sẻ để tham khảo, vui lòng không sao chép sử dụng trái phép 
-#Copyright: All rights reserved by KhangPhan (Phan Tăng Hoàng Khang).
-#Source: Please give proper credit when referencing or mentioning.
-#Copyright Owner: Belongs to KhangPhan (Phan Tăng Hoàng Khang)
-#Sharing Scope: Shared for reference only, please do not copy for unauthorized use.
+<!--
+Bản quyền: Mã nguồn thuộc về KhangPhan (Phan Tăng Hoàng Khang)
+Nguồn: Vui lòng ghi rõ nguồn khi trích dẫn hoặc nhắc đến
+Chủ sở hữu bản quyền: Thuộc về KhangPhan (Phan Tăng Hoàng Khang)
+Phạm vi chia sẻ: Code chia sẻ để tham khảo, vui lòng không sao chép sử dụng trái phép
+
+Copyright: All rights reserved by KhangPhan (Phan Tăng Hoàng Khang).
+Source: Please give proper credit when referencing or mentioning.
+Copyright Owner: Belongs to KhangPhan (Phan Tăng Hoàng Khang)
+Sharing Scope: Shared for reference only, please do not copy for unauthorized use.
+-->
 
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đăng nhập - AI KhangPhan</title>
+    <title>Đăng nhập - KhangPhan AI</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #0f172a;
+            background:
+                radial-gradient(circle at 16% 18%, rgba(220, 38, 38, 0.2), transparent 42%),
+                radial-gradient(circle at 82% 24%, rgba(22, 163, 74, 0.18), transparent 45%),
+                radial-gradient(circle at 14% 88%, rgba(250, 204, 21, 0.12), transparent 40%),
+                linear-gradient(160deg, #07131f 0%, #0d2230 52%, #0f172a 100%);
             color: #f8fafc;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
-            position: relative; 
+            padding: 24px;
+            box-sizing: border-box;
+            position: relative;
+            overflow-x: hidden;
         }
 
         .top-marquee-bar {
@@ -41,45 +54,52 @@
             overflow: hidden;
             white-space: nowrap;
         }
-        
+
         .marquee-track {
             display: inline-block;
             padding-left: 100%;
             animation: renderBannerScroll 25s linear infinite;
         }
-        
+
         .top-marquee-bar:hover .marquee-track {
             animation-play-state: paused;
         }
 
         @keyframes renderBannerScroll {
-            0% {
-                transform: translateX(0);
-            }
-            100% {
-                transform: translateX(-100%);
-            }
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
         }
 
         .login-card {
-            background-color: #1e293b;
-            padding: 40px;
+            background-color: rgba(30, 41, 59, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 34px 36px;
             border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(254, 202, 202, 0.22);
+            box-shadow:
+                0 18px 40px rgba(0, 0, 0, 0.45),
+                0 0 28px rgba(34, 197, 94, 0.12);
             text-align: center;
             max-width: 400px;
             width: 100%;
+            box-sizing: border-box;
             z-index: 10;
+            overflow: visible;
+            max-height: none;
         }
+
         h2 {
             margin-bottom: 10px;
             color: #38bdf8;
         }
+
         p.subtitle {
             color: #94a3b8;
             font-size: 14px;
             margin-bottom: 30px;
         }
+
         .google-btn {
             background-color: #ffffff;
             color: #1e293b;
@@ -95,31 +115,242 @@
             box-sizing: border-box;
             transition: background-color 0.2s;
         }
+
         .google-btn:hover {
             background-color: #e2e8f0;
         }
-        
-        /* Chân trang */
+
         .footer-info {
             margin-top: 25px;
             border-top: 1px solid #334155;
             padding-top: 15px;
         }
+
         .footer-info h3 {
             font-size: 14px;
             margin: 0 0 10px 0;
             color: #cbd5e1;
         }
+
         .flex-links {
             font-size: 13px;
             margin-bottom: 10px;
         }
+
         .flex-links a {
             color: #94a3b8;
             text-decoration: none;
         }
+
         .flex-links a:hover {
             color: #38bdf8;
+        }
+
+        .xmas-scene {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .seasonal-greeting {
+            position: fixed;
+            top: 24%;
+            z-index: 6;
+            pointer-events: none;
+            font-family: 'Caveat', 'Comic Sans MS', cursive;
+            font-size: clamp(2.4rem, 3.8vw, 4.1rem);
+            font-weight: 700;
+            line-height: 1.02;
+            letter-spacing: 0.5px;
+            color: #ff4d4d;
+            text-shadow:
+                0 3px 0 rgba(127, 29, 29, 0.85),
+                0 10px 24px rgba(0, 0, 0, 0.55),
+                0 0 18px rgba(248, 113, 113, 0.35);
+            transition: top 0.25s ease;
+        }
+
+        body.has-marquee .seasonal-greeting {
+            top: 28%;
+        }
+
+        .seasonal-greeting--left {
+            left: clamp(20px, 4.2vw, 72px);
+            text-align: left;
+            transform: rotate(-5deg);
+        }
+
+        .seasonal-greeting--right {
+            right: clamp(56px, 8.5vw, 148px);
+            max-width: min(26vw, 340px);
+            font-size: clamp(2.8rem, 4.6vw, 4.9rem);
+            text-align: right;
+            transform: rotate(5deg);
+            overflow-wrap: break-word;
+        }
+
+        @media (max-width: 1120px) {
+            .seasonal-greeting {
+                display: none;
+            }
+        }
+
+        #xmasSnow {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        @media (max-width: 900px) {
+            #xmasSnow {
+                width: 100%;
+                height: 100%;
+                opacity: 0.7;
+            }
+        }
+
+        .string-lights {
+            position: absolute;
+            top: -2px;
+            left: 0;
+            width: 100%;
+            height: 118px;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+            transition: top 0.25s ease;
+        }
+
+        body.has-marquee .string-lights {
+            top: 38px;
+        }
+
+        .bulb-glow {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: bulb-twinkle var(--dur, 2.8s) ease-in-out var(--delay, 0s) infinite alternate;
+        }
+
+        @keyframes bulb-twinkle {
+            0% {
+                opacity: 0.35;
+                filter: brightness(0.75) drop-shadow(0 0 2px currentColor);
+            }
+            50% {
+                opacity: 0.9;
+                filter: brightness(1.25) drop-shadow(0 0 9px currentColor);
+            }
+            100% {
+                opacity: 1;
+                filter: brightness(1.65) drop-shadow(0 0 16px currentColor);
+            }
+        }
+
+        .xmas-corner-left {
+            position: fixed;
+            left: clamp(12px, 3vw, 44px);
+            bottom: 0;
+            width: clamp(220px, 24vw, 340px);
+            height: auto;
+            filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.65));
+        }
+
+        .tree-sparkle {
+            animation: tree-blink var(--tdur, 2.4s) ease-in-out var(--tdelay, 0s) infinite alternate;
+        }
+
+        @keyframes tree-blink {
+            0% { opacity: 0.25; }
+            100% { opacity: 1; }
+        }
+
+        .star-pulse {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: star-glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes star-glow {
+            0% { filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.65)); transform: scale(0.96); }
+            100% { filter: drop-shadow(0 0 20px rgba(254, 240, 138, 1)); transform: scale(1.06); }
+        }
+
+        .santa-sleigh-wrap {
+            position: fixed;
+            top: 96px;
+            left: -460px;
+            width: clamp(280px, 32vw, 440px);
+            opacity: 0.92;
+            filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+            animation: santa-fly 28s linear infinite;
+        }
+
+        body.has-marquee .santa-sleigh-wrap {
+            top: 132px;
+        }
+
+        @keyframes santa-fly {
+            0% { transform: translate3d(0, 12px, 0); }
+            25% { transform: translate3d(38vw, -8px, 0); }
+            50% { transform: translate3d(76vw, 10px, 0); }
+            75% { transform: translate3d(114vw, -6px, 0); }
+            100% { transform: translate3d(145vw, 8px, 0); }
+        }
+
+        .reindeer-leg-front {
+            transform-box: fill-box;
+            transform-origin: top center;
+            animation: leg-gallop-a 0.7s ease-in-out infinite alternate;
+        }
+
+        .reindeer-leg-back {
+            transform-box: fill-box;
+            transform-origin: top center;
+            animation: leg-gallop-b 0.7s ease-in-out infinite alternate;
+        }
+
+        @keyframes leg-gallop-a {
+            from { transform: rotate(-18deg); }
+            to { transform: rotate(22deg); }
+        }
+
+        @keyframes leg-gallop-b {
+            from { transform: rotate(20deg); }
+            to { transform: rotate(-18deg); }
+        }
+
+        .xmas-corner-right {
+            position: fixed;
+            right: clamp(10px, 2.6vw, 40px);
+            bottom: 0;
+            width: clamp(240px, 27vw, 390px);
+            height: auto;
+            filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.65));
+        }
+
+        @media (max-width: 1120px) {
+            .xmas-corner-left,
+            .xmas-corner-right {
+                opacity: 0.35;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .xmas-corner-left {
+                width: 140px;
+                left: 6px;
+                opacity: 0.85;
+            }
+            .xmas-corner-right {
+                width: 155px;
+                right: 6px;
+                opacity: 0.85;
+            }
+            .santa-sleigh-wrap {
+                width: 240px;
+                top: 76px;
+            }
         }
     </style>
 </head>
@@ -127,18 +358,249 @@
 
     <div id="render-top-marquee" class="top-marquee-bar" style="display: none;">
         <div class="marquee-track">
-            🛑 <strong>CẢNH BÁO MÁY CHỦ:</strong> Phiên bản Render có nguy cơ phản hồi chậm hoặc sập do giới hạn tài nguyên. Bạn nên chuyển sang sử dụng phiên bản 🚀 <strong>Vercel Endpoint</strong> tại: <a href="https://ai-khangphan.vercel.app" target="_blank" style="color: #38bdf8; text-decoration: underline; font-weight: bold;">https://ai-khangphan.vercel.app</a> để có trải nghiệm trò chuyện mượt mà, tốc độ tối đa và an toàn nhất! Xin cảm ơn!
+            🛑 <strong>CẢNH BÁO MÁY CHỦ:</strong> Phiên bản Render có nguy cơ phản hồi chậm hoặc sập do giới hạn tài nguyên. Bạn nên chuyển sang sử dụng phiên bản 🚀 <strong>Vercel</strong> tại: <a href="https://ai-khangphan.vercel.app" target="_blank" style="color: #38bdf8; text-decoration: underline; font-weight: bold;">https://ai-khangphan.vercel.app</a> để có trải nghiệm trò chuyện mượt mà, tốc độ tối đa và an toàn nhất! Xin cảm ơn!
         </div>
+    </div>
+
+    <div class="seasonal-greeting seasonal-greeting--left" aria-hidden="true">
+        KhangPhan AI<br>chúc bạn
+    </div>
+    <div class="seasonal-greeting seasonal-greeting--right" aria-hidden="true">
+        Noel<br>vui vẻ
+    </div>
+
+    <div class="xmas-scene" aria-hidden="true">
+        <canvas id="xmasSnow"></canvas>
+
+        <svg class="string-lights" viewBox="0 0 1440 120" preserveAspectRatio="none">
+            <defs>
+                <radialGradient id="haloWarm" cx="50%" cy="45%" r="55%">
+                    <stop offset="0%" stop-color="#fde68a" stop-opacity="0.7" />
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="haloRed" cx="50%" cy="45%" r="55%">
+                    <stop offset="0%" stop-color="#fca5a5" stop-opacity="0.65" />
+                    <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="haloGreen" cx="50%" cy="45%" r="55%">
+                    <stop offset="0%" stop-color="#86efac" stop-opacity="0.6" />
+                    <stop offset="100%" stop-color="#22c55e" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="haloIce" cx="50%" cy="45%" r="55%">
+                    <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.6" />
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </radialGradient>
+            </defs>
+
+            <path
+                d="M-20,6 Q90,64 180,10 Q270,74 360,12 Q450,68 540,10 Q630,76 720,14 Q810,68 900,10 Q990,74 1080,12 Q1170,66 1260,10 Q1350,62 1460,8"
+                fill="none"
+                stroke="#1e293b"
+                stroke-width="3.2"
+            />
+            <path
+                d="M-20,8 Q90,66 180,12 Q270,76 360,14 Q450,70 540,12 Q630,78 720,16 Q810,70 900,12 Q990,76 1080,14 Q1170,68 1260,12 Q1350,64 1460,10"
+                fill="none"
+                stroke="rgba(148,163,184,0.25)"
+                stroke-width="1.2"
+            />
+            <g id="xmasBulbs"></g>
+        </svg>
+
+        <svg class="santa-sleigh-wrap" viewBox="0 0 560 150">
+            <defs>
+                <linearGradient id="sleighRed" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ef4444" />
+                    <stop offset="100%" stop-color="#7f1d1d" />
+                </linearGradient>
+                <linearGradient id="deerBrown" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#a16207" />
+                    <stop offset="100%" stop-color="#5c3a14" />
+                </linearGradient>
+            </defs>
+
+            <path d="M265,86 Q340,70 408,58" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.8" />
+            <path d="M265,94 Q345,84 486,62" fill="none" stroke="#fde68a" stroke-width="1.4" opacity="0.7" />
+
+            <g transform="translate(390, 26)">
+                <path class="reindeer-leg-back" d="M36,56 L28,84" stroke="#5c3a14" stroke-width="5" stroke-linecap="round" />
+                <path class="reindeer-leg-front" d="M68,54 L84,78" stroke="#5c3a14" stroke-width="5" stroke-linecap="round" />
+                <path class="reindeer-leg-back" d="M46,58 L44,88" stroke="#78350f" stroke-width="5" stroke-linecap="round" />
+                <path class="reindeer-leg-front" d="M74,55 L95,74" stroke="#78350f" stroke-width="5" stroke-linecap="round" />
+                <ellipse cx="56" cy="48" rx="30" ry="16" fill="url(#deerBrown)" />
+                <path d="M80,40 L102,24 L110,32 L90,50 Z" fill="url(#deerBrown)" />
+                <path d="M100,24 L94,8 M98,17 L88,15 M106,24 L114,9 M108,16 L118,14" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                <circle cx="111" cy="30" r="3.6" fill="#ef4444" />
+                <circle cx="104" cy="26" r="1.8" fill="#0f172a" />
+            </g>
+
+            <g transform="translate(476, 36)">
+                <path class="reindeer-leg-back" d="M24,46 L16,72" stroke="#5c3a14" stroke-width="4.5" stroke-linecap="round" />
+                <path class="reindeer-leg-front" d="M50,45 L64,66" stroke="#5c3a14" stroke-width="4.5" stroke-linecap="round" />
+                <ellipse cx="38" cy="39" rx="22" ry="12" fill="url(#deerBrown)" />
+                <path d="M56,33 L73,20 L79,27 L62,41 Z" fill="url(#deerBrown)" />
+                <path d="M71,20 L66,8 M79,20 L85,9" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round" fill="none" />
+                <circle cx="80" cy="25" r="2.6" fill="#0f172a" />
+            </g>
+
+            <g transform="translate(86, 42)">
+                <rect x="64" y="24" width="34" height="30" rx="5" fill="#22c55e" />
+                <rect x="79" y="24" width="6" height="30" fill="#fde047" />
+                <rect x="96" y="34" width="26" height="22" rx="4" fill="#38bdf8" />
+                <rect x="107" y="34" width="5" height="22" fill="#f8fafc" />
+                <rect x="122" y="28" width="28" height="28" rx="5" fill="#facc15" />
+                <rect x="134" y="28" width="6" height="28" fill="#ef4444" />
+
+                <circle cx="136" cy="18" r="14" fill="#fef3c7" />
+                <path d="M122,15 C124,-6 154,-6 158,14 L122,15 Z" fill="#dc2626" />
+                <circle cx="158" cy="14" r="5" fill="#f8fafc" />
+                <rect x="122" y="12" width="35" height="6" rx="3" fill="#f8fafc" />
+                <circle cx="143" cy="18" r="1.8" fill="#0f172a" />
+                <path d="M134,25 Q145,35 154,23 Q146,38 132,32 Z" fill="#f8fafc" />
+
+                <path d="M18,52 L172,52 L162,78 C156,88 144,92 128,92 L34,92 C16,92 8,80 18,52 Z" fill="url(#sleighRed)" />
+                <path d="M12,102 L174,102 C184,102 188,92 184,84" fill="none" stroke="#facc15" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M44,92 L44,102 M146,92 L146,102" stroke="#facc15" stroke-width="4" />
+            </g>
+        </svg>
+
+        <svg class="xmas-corner-left" viewBox="0 0 340 380">
+            <defs>
+                <linearGradient id="pineGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#1f7a53" />
+                    <stop offset="55%" stop-color="#114b36" />
+                    <stop offset="100%" stop-color="#08261c" />
+                </linearGradient>
+                <linearGradient id="snowCap" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.65" />
+                </linearGradient>
+                <linearGradient id="boxRed" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ef4444" />
+                    <stop offset="100%" stop-color="#7f1d1d" />
+                </linearGradient>
+                <linearGradient id="boxGold" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#facc15" />
+                    <stop offset="100%" stop-color="#a16207" />
+                </linearGradient>
+                <linearGradient id="boxBlue" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" />
+                    <stop offset="100%" stop-color="#0c4a6e" />
+                </linearGradient>
+            </defs>
+
+            <ellipse cx="165" cy="215" rx="115" ry="135" fill="#22c55e" opacity="0.11" />
+            <rect x="148" y="295" width="34" height="36" rx="4" fill="#4a2c18" />
+
+            <polygon points="165,42 98,145 232,145" fill="url(#pineGrad)" />
+            <polygon points="165,92 76,214 254,214" fill="url(#pineGrad)" />
+            <polygon points="165,152 54,282 276,282" fill="url(#pineGrad)" />
+            <polygon points="165,204 38,322 292,322" fill="url(#pineGrad)" />
+
+            <path d="M165,42 L144,75 Q165,67 186,75 Z" fill="url(#snowCap)" />
+            <path d="M126,120 Q165,105 204,120 L195,132 Q165,120 135,132 Z" fill="url(#snowCap)" opacity="0.85" />
+            <path d="M104,190 Q165,172 226,190 L216,204 Q165,188 114,204 Z" fill="url(#snowCap)" opacity="0.8" />
+            <path d="M78,266 Q165,246 252,266 L242,280 Q165,262 88,280 Z" fill="url(#snowCap)" opacity="0.75" />
+
+            <g id="treeLights"></g>
+
+            <polygon
+                class="star-pulse"
+                points="165,18 172,34 190,36 176,47 180,65 165,55 150,65 154,47 140,36 158,34"
+                fill="#fde047"
+            />
+
+            <g transform="translate(46, 308)">
+                <rect x="0" y="12" width="76" height="62" rx="6" fill="url(#boxRed)" />
+                <rect x="-4" y="4" width="84" height="15" rx="4" fill="#dc2626" />
+                <rect x="32" y="4" width="12" height="70" fill="#facc15" />
+                <path d="M38,4 C24,-10 10,-6 18,5 C24,10 38,4 38,4 Z" fill="#fde047" />
+                <path d="M38,4 C52,-10 66,-6 58,5 C52,10 38,4 38,4 Z" fill="#eab308" />
+            </g>
+
+            <g transform="translate(132, 324)">
+                <rect x="0" y="10" width="64" height="48" rx="6" fill="url(#boxBlue)" />
+                <rect x="-3" y="3" width="70" height="13" rx="4" fill="#0284c7" />
+                <rect x="27" y="3" width="10" height="55" fill="#f8fafc" />
+                <path d="M32,3 C20,-9 10,-5 16,4 Z" fill="#e2e8f0" />
+                <path d="M32,3 C44,-9 54,-5 48,4 Z" fill="#f8fafc" />
+            </g>
+
+            <g transform="translate(204, 314)">
+                <rect x="0" y="11" width="72" height="58" rx="6" fill="url(#boxGold)" />
+                <rect x="-4" y="3" width="80" height="14" rx="4" fill="#ca8a04" />
+                <rect x="30" y="3" width="12" height="66" fill="#ef4444" />
+                <path d="M36,3 C23,-9 12,-5 19,4 Z" fill="#f87171" />
+                <path d="M36,3 C49,-9 60,-5 53,4 Z" fill="#dc2626" />
+            </g>
+        </svg>
+
+        <svg class="xmas-corner-right" viewBox="0 0 420 340">
+            <defs>
+                <radialGradient id="snowBody" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="75%" stop-color="#e2e8f0" />
+                    <stop offset="100%" stop-color="#94a3b8" />
+                </radialGradient>
+            </defs>
+
+            <ellipse cx="215" cy="316" rx="185" ry="26" fill="#e2e8f0" opacity="0.88" />
+
+            <g transform="translate(34, 152)">
+                <circle cx="44" cy="128" r="24" fill="#0284c7" />
+                <rect x="24" y="72" width="40" height="44" rx="14" fill="#0ea5e9" />
+                <circle cx="44" cy="54" r="20" fill="#fde68a" />
+                <path d="M24,48 C26,28 62,28 64,48 Z" fill="#0284c7" />
+                <circle cx="44" cy="30" r="6" fill="#f8fafc" />
+                <circle cx="38" cy="55" r="2.2" fill="#0f172a" />
+                <circle cx="51" cy="55" r="2.2" fill="#0f172a" />
+                <path d="M62,86 L92,102" stroke="#0284c7" stroke-width="11" stroke-linecap="round" />
+            </g>
+
+            <g transform="translate(158, 96)">
+                <circle cx="54" cy="176" r="46" fill="url(#snowBody)" />
+                <circle cx="54" cy="116" r="34" fill="url(#snowBody)" />
+                <circle cx="54" cy="66" r="25" fill="url(#snowBody)" />
+
+                <rect x="33" y="34" width="42" height="12" rx="4" fill="#1e293b" />
+                <rect x="39" y="10" width="30" height="28" rx="4" fill="#1e293b" />
+                <rect x="39" y="30" width="30" height="6" fill="#ef4444" />
+
+                <circle cx="46" cy="63" r="3.4" fill="#0f172a" />
+                <circle cx="62" cy="63" r="3.4" fill="#0f172a" />
+                <polygon points="54,68 83,73 54,78" fill="#f97316" />
+
+                <path d="M29,88 Q54,102 79,88 L79,102 Q54,116 29,102 Z" fill="#dc2626" />
+                <rect x="64" y="96" width="14" height="32" rx="6" fill="#ef4444" />
+
+                <circle cx="54" cy="122" r="3.6" fill="#1e293b" />
+                <circle cx="54" cy="144" r="3.6" fill="#1e293b" />
+                <circle cx="54" cy="168" r="3.6" fill="#1e293b" />
+
+                <path d="M22,118 L-6,98 M86,118 L116,96" stroke="#78350f" stroke-width="5" stroke-linecap="round" />
+            </g>
+
+            <g transform="translate(278, 150)">
+                <circle cx="52" cy="130" r="25" fill="#e11d48" />
+                <rect x="32" y="74" width="40" height="44" rx="14" fill="#fb7185" />
+                <circle cx="52" cy="56" r="20" fill="#fed7aa" />
+                <path d="M32,54 C32,32 72,32 72,54 Z" fill="#e11d48" />
+                <circle cx="52" cy="34" r="6.5" fill="#f8fafc" />
+                <circle cx="46" cy="57" r="2.2" fill="#0f172a" />
+                <circle cx="59" cy="57" r="2.2" fill="#0f172a" />
+                <path d="M34,88 L2,105" stroke="#fb7185" stroke-width="11" stroke-linecap="round" />
+            </g>
+        </svg>
     </div>
 
     <div class="login-card">
         <h2>Đăng Nhập AI</h2>
         <p class="subtitle">
-            AI KhangPhan - Thông minh thứ nhì thế giới
+            KhangPhan AI - Thông minh thứ nhì thế giới
             <br>
             <span style="font-size: 13px; color: #888;">(Vì...KHÔNG CÓ tài liệu chứng minh đứng thứ nhất🤡)</span>
             <br>
-            <span style="font-size: 13px; color: #888;">(Trang web đã được tích hợp công cụ uptimerobot cho phiên bản render)</span>
+            <span style="font-size: 13px; color: #888;">(Trang web đã được tích hợp công cụ Uptimerobot cho phiên bản Render)</span>
         </p>
 
         <a href="/login/google" class="google-btn">
@@ -160,11 +622,16 @@
         <div class="footer-info">
             <h3>🔒 Bảo mật & Quyền riêng tư:</h3>
             <div class="flex-links">
-                <a href="/privacy">🌐 Chính sách bảo mật</a> | 
+                <a href="/privacy">🌐 Chính sách bảo mật</a> |
                 <a href="/terms">📜 Điều khoản dịch vụ</a>
             </div>
             <div class="flex-links">
-                <a href="/security-commitment" style="color: #38bdf8; font-weight: bold;">🔒 Cam kết bảo mật AI KhangPhan</a>
+                <a href="/security-commitment" style="color: #38bdf8; font-weight: bold;">🔒 Cam kết bảo mật KhangPhan AI </a>
+            </div>
+            <div style="margin-top: 10px; font-size: 13px;">
+                <a href="https://github.com/phan69923-del/AI-KhangPhan-Official/tree/main" target="_blank" rel="noopener noreferrer" style="color: #8ab4f8; text-decoration: none;">
+                    💻 Mã nguồn chứng minh an toàn trên Github
+                </a>
             </div>
 
             <p style="font-size: 12px; color: #888; margin-top: 20px; margin-bottom: 0;">Một sản phẩm được phát triển bởi Khang Phan (Phan Tăng Hoàng Khang).</p>
@@ -172,12 +639,160 @@
     </div>
 
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
             const isRender = window.location.hostname.includes("onrender.com");
             if (isRender) {
                 const marqueeBar = document.getElementById("render-top-marquee");
-                if (marqueeBar) marqueeBar.style.display = "block";
+                if (marqueeBar) {
+                    marqueeBar.style.display = "block";
+                    document.body.classList.add("has-marquee");
+                }
             }
+
+            const SVG_NS = "http://www.w3.org/2000/svg";
+            function svgEl(tag, attrs = {}) {
+                const el = document.createElementNS(SVG_NS, tag);
+                for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+                return el;
+            }
+
+            const bulbGroup = document.getElementById("xmasBulbs");
+            if (bulbGroup && bulbGroup.childElementCount === 0) {
+                const palette = [
+                    { fill: "#fde68a", halo: "url(#haloWarm)", color: "#fbbf24" },
+                    { fill: "#fca5a5", halo: "url(#haloRed)", color: "#f87171" },
+                    { fill: "#86efac", halo: "url(#haloGreen)", color: "#4ade80" },
+                    { fill: "#bae6fd", halo: "url(#haloIce)", color: "#38bdf8" }
+                ];
+                const count = 24;
+                for (let i = 0; i < count; i++) {
+                    const t = (i + 0.5) / count;
+                    const x = t * 1440;
+                    const wave = Math.abs(Math.sin(t * Math.PI * 8));
+                    const y = 12 + wave * 42;
+                    const p = palette[i % palette.length];
+                    const dur = (1.8 + (i % 5) * 0.45).toFixed(2) + "s";
+                    const delay = (-((i * 0.37) % 2.6)).toFixed(2) + "s";
+
+                    const g = svgEl("g", {
+                        class: "bulb-glow",
+                        style: `--dur:${dur};--delay:${delay};color:${p.color}`
+                    });
+
+                    g.appendChild(svgEl("circle", {
+                        cx: x.toFixed(1),
+                        cy: (y + 16).toFixed(1),
+                        r: "28",
+                        fill: p.halo
+                    }));
+
+                    g.appendChild(svgEl("rect", {
+                        x: (x - 3.5).toFixed(1),
+                        y: (y - 1).toFixed(1),
+                        width: "7",
+                        height: "7",
+                        rx: "1.5",
+                        fill: "#334155"
+                    }));
+
+                    const d = `M${x.toFixed(1)},${(y + 5).toFixed(1)} ` +
+                        `C${(x - 10).toFixed(1)},${(y + 14).toFixed(1)} ${(x - 8).toFixed(1)},${(y + 29).toFixed(1)} ${x.toFixed(1)},${(y + 31).toFixed(1)} ` +
+                        `C${(x + 8).toFixed(1)},${(y + 29).toFixed(1)} ${(x + 10).toFixed(1)},${(y + 14).toFixed(1)} ${x.toFixed(1)},${(y + 5).toFixed(1)} Z`;
+
+                    g.appendChild(svgEl("path", { d, fill: p.fill }));
+                    g.appendChild(svgEl("ellipse", {
+                        cx: (x - 2.3).toFixed(1),
+                        cy: (y + 14).toFixed(1),
+                        rx: "1.6",
+                        ry: "4.5",
+                        fill: "#ffffff",
+                        opacity: "0.75"
+                    }));
+
+                    bulbGroup.appendChild(g);
+                }
+            }
+
+            const treeLights = document.getElementById("treeLights");
+            if (treeLights && treeLights.childElementCount === 0) {
+                const pts = [
+                    [165, 86, "#fde047"], [142, 118, "#f87171"], [186, 124, "#38bdf8"],
+                    [124, 166, "#fde047"], [166, 158, "#fb7185"], [206, 174, "#facc15"],
+                    [102, 226, "#38bdf8"], [148, 218, "#fde047"], [192, 228, "#f87171"], [232, 236, "#fef08a"],
+                    [82, 286, "#facc15"], [126, 276, "#fb7185"], [172, 284, "#38bdf8"], [218, 276, "#fde047"], [258, 290, "#f87171"]
+                ];
+                pts.forEach(([cx, cy, col], idx) => {
+                    const c = svgEl("circle", {
+                        cx,
+                        cy,
+                        r: idx % 3 === 0 ? "5.5" : "4.2",
+                        fill: col,
+                        class: "tree-sparkle",
+                        style: `--tdur:${(1.4 + (idx % 4) * 0.45).toFixed(1)}s;--tdelay:${(-(idx * 0.28)).toFixed(2)}s`
+                    });
+                    treeLights.appendChild(c);
+                });
+            }
+
+            const canvas = document.getElementById("xmasSnow");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            let w = 0, h = 0;
+            const flakes = [];
+
+            function resize() {
+                const rect = canvas.getBoundingClientRect();
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                w = Math.max(1, rect.width);
+                h = Math.max(1, rect.height);
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function initFlakes() {
+                flakes.length = 0;
+                const total = 130;
+                for (let i = 0; i < total; i++) {
+                    const depth = Math.random();
+                    flakes.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        r: 1.2 + depth * 3.2,
+                        vy: 0.45 + depth * 1.45,
+                        drift: (Math.random() - 0.35) * 0.7,
+                        phase: Math.random() * Math.PI * 2,
+                        alpha: 0.3 + depth * 0.65
+                    });
+                }
+            }
+
+            resize();
+            initFlakes();
+            window.addEventListener("resize", () => { resize(); initFlakes(); });
+
+            let tick = 0;
+            function frame() {
+                tick += 0.015;
+                ctx.clearRect(0, 0, w, h);
+                for (const f of flakes) {
+                    f.y += f.vy;
+                    f.x += Math.sin(tick + f.phase) * 0.45 + f.drift;
+                    if (f.y > h + 8) {
+                        f.y = -8;
+                        f.x = Math.random() * w;
+                    }
+                    if (f.x < -10) f.x = w + 6;
+                    if (f.x > w + 10) f.x = -6;
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(248, 250, 252, ${f.alpha.toFixed(3)})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
         });
     </script>
 </body>
