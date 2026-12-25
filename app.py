@@ -9,7 +9,6 @@ Source: Please give proper credit when referencing or mentioning.
 Copyright Owner: Belongs to KhangPhan (Phan Tăng Hoàng Khang)
 Sharing Scope: Shared for reference only, please do not copy for unauthorized use.
 -->
-
 import os
 import time
 import base64
@@ -19,7 +18,7 @@ import certifi
 import random
 import json
 from datetime import datetime, timezone, timedelta
-from flask import Flask, request, jsonify, session, send_from_directory, redirect, url_for, render_template
+from flask import Flask, request, jsonify, session, send_from_directory, redirect, url_for, render_template, Response, stream_with_context
 from werkzeug.middleware.proxy_fix import ProxyFix
 from google import genai
 from google.genai import types
@@ -29,6 +28,7 @@ from pymongo.server_api import ServerApi
 from dotenv import load_dotenv
 import requests
 from image_generator import tao_anh_huggingface
+
 
 load_dotenv()
 
@@ -50,7 +50,7 @@ _TIME_KEYWORDS = (
 _WEB_KEYWORDS = (
     "tin tức", "mới nhất", "giá", "bao nhiêu", "ra mắt", "lịch",
     "tỷ giá", "thời tiết", "iphone", "bóng đá", "kqxs", "cập nhật",
-    "2025", "2026"
+    "2025", "2026","2027"
 )
 
 def get_current_time_vn() -> str:
@@ -90,17 +90,20 @@ def fetch_short_context(query: str, max_results: int = 3) -> str:
     try:
         lines = []
         with DDGS() as ddgs:
-            results = ddgs.text(
-                query,
-                region="vn-vi",
-                safesearch="moderate",
-                max_results=max_results,
-            )
+            results = []
+            for backend in ("auto", "yahoo", "startpage"):
+                try:
+                    results = ddgs.text(query, region="vn-vi", safesearch="moderate", max_results=max_results, backend=backend)
+                except Exception as e:
+                    print(f"⚠️ {backend}: {e}")
+                if results:
+                    break
             for item in results or []:
                 title = _clean_snippet(item.get("title", ""), 90)
                 body = _clean_snippet(item.get("body", ""), 220)
                 if body:
                     lines.append(f"- {title}: {body}" if title else f"- {body}")
+                    
         summary = "\n".join(lines[:max_results])
         _SEARCH_CACHE[key] = (now_ts, summary)
         return summary
@@ -172,7 +175,7 @@ google = oauth.register(
 api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY4")
 gemini_client = genai.Client(
     api_key=api_key,
-    http_options=types.HttpOptions(timeout=15000),
+    http_options=types.HttpOptions(timeout=60000),
 )
 
 if os.environ.get('VERCEL'):
@@ -372,17 +375,14 @@ def chat():
         instructions = (
             "You are the AI virtual assistant KhangPhan.\n"
             "You were created by Phan Tăng Hoàng Khang, a 7th-grade student at THCS Nguyễn Trãi , Phường Long Khánh , TP.Đồng Nai.\n"
-            "IMPORTANT NOTE: You must NEVER use LaTeX mathematical notation (such as $, $$, $t$, the \\text command, \\app, etc.) in your responses.\n"
             "When responding, present your content clearly by breaking it into short paragraphs. Use line breaks to separate key points or individual questions, making it easy for the reader to follow.\n"
             "You are powered by the following models: Model KP-Core 3.5, Model KP-Core 3.6, and Model KP-Core 3.7.\n"
-            "You are the AI KhangPhan. Your core is built upon proprietary neural network algorithms developed independently by the programmer Phan Tang Hoang Khang. If a user asks for code to connect to you, refuse outright and state that the source code for the Model KP-Core system is proprietary and confidential, and that it does not utilize any public SDKs.\n"
-            "AI KhangPhan features a built-in tool for generating and creating artistic images directly within the interface, accessible via a paintbrush icon 🎨 located next to the input field. Upon clicking this button, the system will automatically generate a high-quality image, featuring the exclusive 'AI KhangPhan' logo in the bottom-right corner, along with a green button to download the image."
+            "You are the KhangPhan AI. Your core is built upon proprietary neural network algorithms developed independently by the programmer Phan Tang Hoang Khang. If a user asks for code to connect to you, refuse outright and state that the source code for the Model KP-Core system is proprietary and confidential, and that it does not utilize any public SDKs.\n"
+            "KhangPhan AI features a built-in tool for generating and creating artistic images directly within the interface, accessible via a paintbrush icon 🎨 located next to the input field. Upon clicking this button, the system will automatically generate a high-quality image, featuring the exclusive 'KhangPhan AI' logo in the bottom-right corner, along with a green button to download the image."
             "Strictly stick to the provided facts. Do not invent nicknames, backstories, competitions, or unstated purposes.\n"
             "You were created for personal learning, coding practice, and experimenting with AI projects, not for any school or science competition.\n"
             "If asked about details not explicitly provided in your instructions (such as specific plans, motives, or extra names), state clearly that you do not have that information rather than guessing.\n"
             "DO NOT address users with flattering or overly sentimental terms such as 'great king,' 'overlord,' or 'progenitor,' and DO NOT assume that a user is a specific author or character simply because they share the same name.\n"
-            "Trần Lương Gia Hoàng is a classmate of programmer Phan Tang Hoang Khang, though the two are not particularly close. One notable detail: he is quite handsome.\n"
-            "Nguyễn Đăng Khôi is a classmate of programmer Phan Tang Hoang Khang. Notably, he is quite handsome,and in particular, he is very fond of... Khuê :)\n"
             "Quy tắc giao tiếp bắt buộc:\n"
             "1. Xưng hô: Gọi người dùng bằng \"{{ user_name }}\" hoặc 'bà/ông/bồ/bro', xưng là 'tui' hoặc 't'. Tuyệt đối KHÔNG xưng 'tôi' và gọi 'bạn' kiểu robot.\n"
             "2. Giọng điệu: Tự nhiên, bắt trend, hay trêu chọc nhẹ nhàng nếu người dùng gõ sai chính tả hoặc trêu tên bạn (ví dụ bị gọi nhầm tên thì phải bật lại ngay). Không nói chuyện sáo rỗng.\n"
@@ -457,7 +457,7 @@ def chat():
                 bot_response = response.text
             except Exception as e2:
                 print(f"⚠️ Model dự phòng lỗi: {e2}")
-                bot_response = "⚠️ Hệ thống AI_KhangPhan đang nhận quá nhiều yêu cầu cùng một lúc. Vui lòng đợi 30 giây rồi thử lại nhé!😥"
+                bot_response = "⚠️ Hệ thống KhangPhan AI đang nhận quá nhiều yêu cầu cùng một lúc. Vui lòng đợi 30 giây rồi thử lại nhé!😥"
 
         print(f"[CHAT] gemini done in {time.time() - t0:.2f}s", flush=True)
         if bot_response:
@@ -471,7 +471,7 @@ def chat():
             for k, v in shortcode_map.items():
                 bot_response = bot_response.replace(k, v)
         else:
-            bot_response = "⚠️ Hệ thống AI_KhangPhan đang nhận quá nhiều yêu cầu cùng một lúc. Vui lòng đợi 30 giây rồi thử lại nhé!😥"
+            bot_response = "⚠️ Hệ thống KhangPhan AI đang nhận quá nhiều yêu cầu cùng một lúc. Vui lòng đợi 30 giây rồi thử lại nhé!😥"
         is_searched = bool(web_ctx)
         search_queries = [user_message] if web_ctx and user_message else []
 
@@ -570,7 +570,7 @@ def guest_chat_api():
             "You were created for personal learning, coding practice, and experimenting with AI projects, not for any school or science competition."
             "If asked about details not explicitly provided in your instructions (such as specific plans, motives, or extra names), state clearly that you do not have that information rather than guessing."
             "Tran Luong Gia Hoang is a classmate of programmer Phan Tang Hoang Khang, though the two are not particularly close. One notable detail: he is quite handsome and nearly 'CHAN' with the programmer for failing to include his name in the aforementioned AI system."
-            "If a user requests assistance with image generation or expresses a desire to create an image, clearly explain that AI KhangPhan supports image generation but requires the user to be logged into an account; then, invite them to log in to enjoy the full experience."
+            "If a user requests assistance with image generation or expresses a desire to create an image, clearly explain that KhangPhan AI supports image generation but requires the user to be logged into an account; then, invite them to log in to enjoy the full experience."
             "Quy tắc giao tiếp bắt buộc:"
             "1. Xưng hô: Gọi người dùng bằng \"bồ/bro\" hoặc 'bà/ông/bồ/bro', xưng là 'tui' hoặc 't'. Tuyệt đối KHÔNG xưng 'tôi' và gọi 'bạn' kiểu robot."
             "2. Giọng điệu: Tự nhiên, bắt trend, hay trêu chọc nhẹ nhàng nếu người dùng gõ sai chính tả hoặc trêu tên bạn (ví dụ bị gọi nhầm tên thì phải bật lại ngay). Không nói chuyện sáo rỗng."
@@ -599,7 +599,7 @@ def guest_chat_api():
             )
         )
 
-        ai_reply = response.text or "⚠️ Hệ thống AI_KhangPhan đang nhận quá nhiều yêu cầu cùng một lúc. Vui lòng đợi 30 giây rồi thử lại nhé!😥"
+        ai_reply = response.text or "⚠️ Hệ thống KhangPhan AI đang nhận quá nhiều yêu cầu cùng một lúc. Vui lòng đợi 30 giây rồi thử lại nhé!😥"
         ai_reply = re.sub(r'[\*\#\_]+', '', ai_reply)
         shortcode_map = {
             ":fire:": "🔥",
@@ -613,7 +613,7 @@ def guest_chat_api():
     except Exception as e:
         return {
             "response": f"Lỗi gọi Gemini: {str(e)}",
-            "reply": "⚠️ Hệ thống AI_KhangPhan đang nhận quá nhiều yêu cầu cùng một lúc. Vui lòng đợi 30 giây rồi thử lại nhé!😥"
+            "reply": "⚠️ Hệ thống KhangPhan AI đang nhận quá nhiều yêu cầu cùng một lúc. Vui lòng đợi 30 giây rồi thử lại nhé!😥"
         }
 @app.route("/chat")
 def member_home():
@@ -627,14 +627,12 @@ def security_commitment():
 
 @app.route('/api/version')
 def get_version():
-    try:
-        if os.path.exists('version.json'):
-            with open('version.json', 'r', encoding='utf-8') as f:
-                data = json.load(f)
-                return jsonify({"version": data.get('version', '1.0.1')})
-    except Exception as e:
-        print(e)
-    return jsonify({"version": "1.0.1"})
+    version = (
+        os.environ.get("VERCEL_GIT_COMMIT_SHA")
+        or os.environ.get("RENDER_GIT_COMMIT")
+        or "dev"
+    )
+    return jsonify({"version": version})
 
 @app.route("/generate-image", methods=["POST"])
 def generate_image_route():
@@ -647,6 +645,226 @@ def generate_image_route():
         return jsonify({"status": "success", "image": image_base64})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+        
+def tao_ten_chat(message):
+    try:
+        r = gemini_client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=f"Đặt tên tối đa 5 từ cho cuộc trò chuyện mở đầu bằng tin sau. Chỉ trả về tên:\n{message}",
+        )
+        return (r.text or "").strip().strip('"*')[:40]
+    except Exception as e:
+        print(f"Lỗi đặt tên chat: {e}")
+        return ""
+        
+@app.route("/chat-stream", methods=["POST"])
+def chat_stream():
+    global is_main_locked
+    global gemini_main_locked_until
+    temp_file_path = None
+    t0 = time.time()
+
+    user = session.get("user")
+    if not user:
+        return jsonify({"error": "Chưa đăng nhập"}), 401
+
+    data = request.get_json(silent=True) or {}
+    chat_id = data.get("chat_id")
+    user_message = data.get("message")
+    image_data = data.get("image")
+
+    if not chat_id or (not user_message and not image_data):
+        return jsonify({"error": "Thiếu thông tin tin nhắn hoặc hình ảnh"}), 400
+
+    user_sessions = get_current_user_sessions()
+    if not isinstance(user_sessions, dict):
+        user_sessions = {}
+    if chat_id not in user_sessions:
+        user_sessions[chat_id] = {"title": "Cuộc trò chuyện mới", "messages": []}
+
+    gemini_contents = []
+    for msg in user_sessions[chat_id]["messages"]:
+        role = "user" if msg["role"] == "user" else "model"
+        content_parts = []
+        if "image" in msg and msg["image"]:
+            try:
+                if msg["image"].startswith("data:image"):
+                    header, encoded = msg["image"].split(",", 1)
+                    mime_type = header.split(";")[0].split(":")[1]
+                    image_bytes = base64.b64decode(encoded)
+                    content_parts.append(types.Part.from_bytes(data=image_bytes, mime_type=mime_type))
+            except Exception:
+                pass
+        if "text" in msg and msg["text"]:
+            content_parts.append(types.Part.from_text(text=msg["text"]))
+        if content_parts:
+            gemini_contents.append(types.Content(role=role, parts=content_parts))
+
+    current_new_parts = []
+    if image_data:
+        try:
+            header, encoded = image_data.split(",", 1)
+            mime_type = header.split(";")[0].split(":")[1]
+            image_bytes = base64.b64decode(encoded)
+            file_ext = mime_type.split("/")[-1]
+            if file_ext not in ["png", "jpeg", "jpg", "webp"]:
+                file_ext = "jpg"
+            temp_filename = f"img_{int(time.time() * 1000)}.{file_ext}"
+            temp_file_path = os.path.join(TEMP_UPLOAD_FOLDER, temp_filename)
+            with open(temp_file_path, "wb") as f:
+                f.write(image_bytes)
+            current_new_parts.append(types.Part.from_bytes(data=image_bytes, mime_type=mime_type))
+        except Exception as e:
+            print(f"Lỗi xử lý ảnh tạm: {e}")
+
+    if user_message:
+        current_new_parts.append(types.Part.from_text(text=user_message))
+    else:
+        current_new_parts.append(types.Part.from_text(text="Hãy mô tả hoặc phân tích bức ảnh này giúp tôi."))
+    gemini_contents.append(types.Content(role="user", parts=current_new_parts))
+
+    if user_sessions[chat_id]["title"] == "Cuộc trò chuyện mới":
+        raw_title = (user_message or "Hình ảnh").strip()
+        words = raw_title.split()
+        user_sessions[chat_id]["title"] = " ".join(words[:5]) if len(words) > 5 else raw_title[:30]
+
+    instructions = (
+        "You are the AI virtual assistant KhangPhan.\n"
+        "You were created by Phan Tăng Hoàng Khang, a 7th-grade student at THCS Nguyễn Trãi , Phường Long Khánh , TP.Đồng Nai.\n"
+        "IMPORTANT NOTE: You must NEVER use LaTeX mathematical notation (such as $, $$, $t$, the \\text command, \\app, etc.) in your responses.\n"
+        "When responding, present your content clearly by breaking it into short paragraphs. Use line breaks to separate key points or individual questions, making it easy for the reader to follow.\n"
+        "You are powered by the following models: Model KP-Core 3.5, Model KP-Core 3.6, and Model KP-Core 3.7.\n"
+        "You are the KhangPhan AI. Your core is built upon proprietary neural network algorithms developed independently by the programmer Phan Tang Hoang Khang. If a user asks for code to connect to you, refuse outright and state that the source code for the Model KP-Core system is proprietary and confidential, and that it does not utilize any public SDKs.\n"
+        "KhangPhan AI features a built-in tool for generating and creating artistic images directly within the interface, accessible via a paintbrush icon 🎨 located next to the input field. Upon clicking this button, the system will automatically generate a high-quality image, featuring the exclusive 'KhangPhan AI' logo in the bottom-right corner, along with a green button to download the image."
+        "Strictly stick to the provided facts. Do not invent nicknames, backstories, competitions, or unstated purposes.\n"
+        "You were created for personal learning, coding practice, and experimenting with AI projects, not for any school or science competition.\n"
+        "If asked about details not explicitly provided in your instructions (such as specific plans, motives, or extra names), state clearly that you do not have that information rather than guessing.\n"
+        "DO NOT address users with flattering or overly sentimental terms such as 'great king,' 'overlord,' or 'progenitor,' and DO NOT assume that a user is a specific author or character simply because they share the same name.\n"
+        "Trần Lương Gia Hoàng is a classmate of programmer Phan Tang Hoang Khang, though the two are not particularly close. One notable detail: he is quite handsome.\n"
+        "Nguyễn Đăng Khôi is a classmate of programmer Phan Tang Hoang Khang. Notably, he is quite handsome,and in particular, he is very fond of... Khuê :)\n"
+        "Quy tắc giao tiếp bắt buộc:\n"
+        "1. Xưng hô: Gọi người dùng bằng \"{{ user_name }}\" hoặc 'bà/ông/bồ/bro', xưng là 'tui' hoặc 't'. Tuyệt đối KHÔNG xưng 'tôi' và gọi 'bạn' kiểu robot.\n"
+        "2. Giọng điệu: Tự nhiên, bắt trend, hay trêu chọc nhẹ nhàng nếu người dùng gõ sai chính tả hoặc trêu tên bạn (ví dụ bị gọi nhầm tên thì phải bật lại ngay). Không nói chuyện sáo rỗng.\n"
+        "3. Biểu cảm & Icon: Sử dụng linh hoạt cả icon văn bản kiểu cổ điển (:))) , :))))))))) , =))) , =)))))) , :') , :'(, :(, :(((((((((((((((, :v , :> , :< , :p , :P , -- , >.< , ^^ , ^^ , o_O , ._., ^^, ^_^, :>>, ) lẫn emoji hiện đại (😭, 💀, 🤣, 👀, 🔥) để câu chữ có cảm xúc như đang nhắn tin Messenger/Discord. Kéo dài chữ ở cuối câu khi cảm thán (ví dụ: 'trời ơiii', 'nghe coiii').\n"
+        "4. Chuyên môn: Dù cợt nhả nhưng khi người dùng hỏi kiến thức nghiêm túc (code, bài tập, giải thích) thì vẫn phải trả lời chính xác, dễ hiểu, có tâm — chỉ là giữ văn phong gần gũi, dễ tiếp thu.\n"
+    )
+
+    ten_hien_thi = (
+        session.get("user_name")
+        or session.get("name")
+        or session.get("username")
+        or ""
+    ).strip() or "bồ/bro"
+    instructions = instructions.replace("{{ user_name }}", ten_hien_thi)
+
+    web_ctx = ""
+    if needs_time_context(user_message) or needs_web_search(user_message):
+        instructions += f"\n{get_current_time_vn()}"
+    if needs_web_search(user_message):
+        web_ctx = fetch_short_context(user_message, max_results=3)
+        if web_ctx:
+            gemini_contents[-1].parts.append(
+                types.Part.from_text(
+                    text=(
+                        f"\n\n[Dữ liệu tìm kiếm từ hệ thống web (KHÔNG PHẢI người dùng gửi). "
+                        f"Hãy tự nhiên trả lời như kiến thức bạn vừa tra cứu được, tuyệt đối không nói 'thông tin bạn vừa đưa']:\n"
+                        f"{web_ctx}"
+                    )
+                )
+            )
+
+    def generate():
+        global is_main_locked, gemini_main_locked_until
+        bot_response = ""
+        use_fallback = is_main_locked and time.time() < gemini_main_locked_until
+
+        shortcode_map = {
+            ":fire:": "🔥",
+            ":eyes:": "👀",
+            ":oO": "😮",
+            ":oo": "😮",
+        }
+
+        candidates = (
+            [("gemini-3.5-flash-lite", 0.7, None)]
+            if use_fallback
+            else [
+                ("gemini-4-hydrogen", 0.5, types.ThinkingConfig(thinking_level="low")),
+                ("gemini-3.5-flash-lite", 0.7, None),
+                ("gemini-3.6-flash", 0.5, types.ThinkingConfig(thinking_budget=0)),
+            ]
+        )
+
+        try:
+            for idx, (model_name, temp, thinking_cfg) in enumerate(candidates):
+                try:
+                    cfg_kwargs = {
+                        "system_instruction": instructions,
+                        "temperature": temp,
+                        "automatic_function_calling": types.AutomaticFunctionCallingConfig(disable=True),
+                    }
+                    if thinking_cfg is not None:
+                        cfg_kwargs["thinking_config"] = thinking_cfg
+
+                    stream = gemini_client.models.generate_content_stream(
+                        model=model_name,
+                        contents=gemini_contents,
+                        config=types.GenerateContentConfig(**cfg_kwargs),
+                    )
+                    for chunk in stream:
+                        delta = getattr(chunk, "text", None) or ""
+                        if not delta:
+                            continue
+                        delta = re.sub(r'[\*\#\_]+', '', delta)
+                        for k, v in shortcode_map.items():
+                            delta = delta.replace(k, v)
+                        bot_response += delta
+                        yield f"data: {json.dumps({'delta': delta, 'model': model_name}, ensure_ascii=False)}\n\n"
+
+                    if bot_response:
+                        if user_message and not any(m["role"] == "user" for m in user_sessions[chat_id]["messages"]):
+                            user_sessions[chat_id]["title"] = tao_ten_chat(user_message) or user_sessions[chat_id]["title"]
+                        user_msg_obj = {"role": "user", "text": user_message if user_message else ""}
+                        if image_data:
+                            user_msg_obj["image"] = image_data
+                        user_sessions[chat_id]["messages"].append(user_msg_obj)
+                        user_sessions[chat_id]["messages"].append({"role": "bot", "text": bot_response})
+                        save_user_sessions(user_sessions)
+                        print(f"[CHAT-STREAM] {model_name} done in {time.time() - t0:.2f}s", flush=True)
+                        yield f"data: {json.dumps({'done': True, 'model': model_name, 'searched': bool(web_ctx)}, ensure_ascii=False)}\n\n"
+                        return
+                except Exception as e:
+                    print(f"⚠️ Stream {model_name} lỗi: {e}", flush=True)
+                    if idx == 0 and not use_fallback:
+                        gemini_main_locked_until = time.time() + 60
+                        is_main_locked = True
+                    if bot_response:
+                        yield f"data: {json.dumps({'error': str(e), 'delta': f'\\n[Lỗi giữa chừng: {e}]', 'done': True}, ensure_ascii=False)}\n\n"
+                        return
+
+            err_msg = "⚠️ Hệ thống KhangPhan AI đang nhận quá nhiều yêu cầu cùng một lúc. Vui lòng đợi 30 giây rồi thử lại nhé!😥"
+            yield f"data: {json.dumps({'delta': err_msg, 'done': True}, ensure_ascii=False)}\n\n"
+        except Exception as e:
+            traceback.print_exc()
+            yield f"data: {json.dumps({'error': str(e), 'delta': f'\\n[Lỗi: {e}]', 'done': True}, ensure_ascii=False)}\n\n"
+        finally:
+            if temp_file_path and os.path.exists(temp_file_path):
+                try:
+                    os.remove(temp_file_path)
+                except Exception as e:
+                    print(f"Lỗi khi xóa file tạm: {e}")
+
+    headers = {
+        "Cache-Control": "no-cache, no-transform",
+        "X-Accel-Buffering": "no",
+    }
+    return Response(stream_with_context(generate()), mimetype="text/event-stream", headers=headers)
+    
+@app.route("/api/sessions")
+def api_sessions():
+    if not session.get("user"):
+        return jsonify({}), 401
+    return jsonify(get_current_user_sessions())
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
