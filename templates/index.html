@@ -806,6 +806,55 @@
         opacity: 0.92;
     }
 }
+      #userInput {
+        resize: none;
+        overflow-y: auto;
+        max-height: 180px;
+        line-height: 1.5;
+    }
+      .kp-sidebar-notice {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin: 12px 10px;
+          padding: 10px 12px;
+          border-radius: 12px;
+          font-size: 12.5px;
+          line-height: 1.4;
+          opacity: 0.78;
+          background: rgba(255, 255, 255, 0.04);
+      }
+      .kp-sidebar-notice[hidden] {
+          display: none;
+      }
+      body {
+          color-scheme: dark;
+          --scroll-color: #444746;
+      }
+      
+      body.light-mode {
+          color-scheme: light;
+          --scroll-color: #c4c7c5;
+      }
+      
+      .chat-history,
+      .chat-messages {
+          scrollbar-width: thin;
+          scrollbar-color: transparent transparent;
+      }
+      
+      .chat-history:hover,
+      .chat-messages:hover {
+          scrollbar-color: var(--scroll-color) transparent;
+      }
+      
+      .chat-messages {
+          max-width: none;
+          padding: 20px max(24px, calc((100% - 932px) / 2));
+      }
+      .message.user img {
+          display: block;
+      }
     </style>
 </head>
 <body>
@@ -837,9 +886,11 @@
             <button class="new-chat-btn" onclick="startNewChat()">
                 <i class="fa-solid fa-plus"></i>Cuộc trò chuyện mới
             </button>
-        </div>
+            </div>
 
-        <div class="chat-history" id="chatHistory"></div>
+        <div class="chat-history" id="chatHistory">
+            <span>Bạn chờ xíu trong lúc tui lục lại ký ức nhé...</span>
+        </div>
 
         <div class="sidebar-footer">
             <div>Khang Phan WorkSpace</div>
@@ -883,7 +934,9 @@
 
                 <textarea id="userInput" placeholder="Hỏi KhangPhan AI..." rows="1" oninput="autoResize(this)" onkeydown="checkEnter(event)"></textarea>
                 
-                <button class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                <button type="button" class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                <button type="button" id="stopBtn" onclick="stopStream()" style="display:none;" title="Dừng"><i class="fa-solid fa-stop"></i></button> 
+              
             </div>
         </div>
         <div style="font-size: 12px; color: #9aa0a6; text-align: center; margin-top: 12px; margin-bottom: 12px; width: 100%;">
@@ -956,15 +1009,24 @@ function openNoticeModal(title, desc, onClose) {
             if (currentAppVersion === null) {
                 currentAppVersion = data.version;
             } else if (currentAppVersion !== data.version) {
-                if (confirm("KhangPhan AI vừa có bản cập nhật mới cực xịn! Bạn có muốn tải lại trang ngay không?")) {
-                    window.location.reload(true);
-                }
+                currentAppVersion = data.version;
+                const modal = document.getElementById("customDeleteModal");
+                const h = modal.querySelector("h3");
+                const p = modal.querySelector("p");
+                const ok = document.getElementById("modalConfirmBtn");
+                const old = [h.textContent, p.textContent, ok.textContent];
+                h.textContent = "Có bản cập nhật mới";
+                p.textContent = "KhangPhan AI vừa có bản cập nhật cực xịn! Bạn muốn tải lại trang ngay không?";
+                ok.textContent = "Tải lại";
+                if (await showCustomDeleteModal()) window.location.reload();
+                [h.textContent, p.textContent, ok.textContent] = old;
             }
         } catch (error) {
             console.error("Lỗi check update:", error);
         }
     }
-
+  
+    checkForUpdates();
     setInterval(checkForUpdates, 30000);
 
     function streamTypeText(element, text, speed = 20) {
@@ -1060,10 +1122,16 @@ if (modalCancelBtn) {
             textarea.style.height = textarea.scrollHeight + 'px';
         }
 
+       function autoResize(textarea) {
+            if (!textarea) return;
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 180) + 'px';
+        }
+        
         function checkEnter(event) {
             if (event.key === 'Enter' && !event.shiftKey) {
                 event.preventDefault();
-                sendMessage();
+                if (typeof sendMessage === 'function') sendMessage();
             }
         }
 
@@ -1187,7 +1255,11 @@ function switchChat(chatId, sessionList) {
             } else if (CURRENT_USER_NAME && msg.text === DEFAULT_GREETING) {
                 msgDiv.innerHTML = DEFAULT_GREETING_HTML;
             } else {
-                msgDiv.textContent = msg.text;
+                if (msg.role === 'bot') {
+                      renderBotMarkdown(msgDiv, msg.text);
+                  } else {
+                      msgDiv.textContent = msg.text;
+                  }
             }
             chatMessages.appendChild(msgDiv);
         });
@@ -1419,19 +1491,20 @@ async function deleteChat(chatId) {
     })();
 }
 
-        document.addEventListener("DOMContentLoaded", () => {
-            const sendBtn = document.querySelector('.send-btn');
-            if (sendBtn) {
-                const newSendBtn = sendBtn.cloneNode(true);
-                sendBtn.parentNode.replaceChild(newSendBtn, sendBtn);
-                
-                newSendBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    sendMessage();
-                });
-            }
-        });
+          document.addEventListener("DOMContentLoaded", () => {
+              setSidebarMemoryNotice(true);
+              const sendBtn = document.querySelector('.send-btn');
+              if (sendBtn) {
+                  const newSendBtn = sendBtn.cloneNode(true);
+                  sendBtn.parentNode.replaceChild(newSendBtn, sendBtn);
+          
+                  newSendBtn.addEventListener('click', (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      sendMessage();
+                  });
+              }
+          });
 
         function checkEnter(event) {
             if (event.key === 'Enter' && !event.shiftKey) {
@@ -1466,7 +1539,11 @@ async function deleteChat(chatId) {
             </svg>
         </span>
     `;
-    return () => el.classList.remove("kp-snow-msg");
+   return () => {
+    el.classList.remove("kp-snow-msg");
+    const group = el.querySelector(".kp-snow-group");
+    if (group) group.remove();
+};
 }
 
         async function sendMessage() {
@@ -1621,6 +1698,172 @@ document.getElementById("btn-generate-image").addEventListener("click", async ()
         el.style.whiteSpace = 'pre-wrap';
         el.textContent = normalized;
     }
+}
+  
+let streamController = null;
+
+function stopStream() {
+    if (streamController) {
+        streamController.abort();
+        streamController = null;
+    }
+}
+
+async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const chatMessages = document.getElementById("chatMessages");
+    const sendBtn = document.querySelector(".send-btn");
+    const stopBtn = document.getElementById("stopBtn");
+
+    const message = (input?.value || "").trim();
+    const imageData = selectedBase64Image && await compressImage(selectedBase64Image);
+    const chatId = typeof currentChatId !== "undefined" ? currentChatId : "default";
+
+    if ((!message && !imageData) || streamController) return;
+
+    const userDiv = document.createElement("div");
+    userDiv.className = "message user";
+    userDiv.textContent = message;
+    if (imageData) {
+      const img = document.createElement("img");
+      img.src = imageData;
+      userDiv.appendChild(img);
+    }
+    chatMessages.appendChild(userDiv);
+    removeSelectedImage();
+
+    input.value = "";
+    input.style.height = "auto";
+    if (typeof autoResize === "function") autoResize(input);
+
+    const botDiv = document.createElement("div");
+    botDiv.className = "message bot";
+    botDiv.innerHTML = `
+        <div class="snow-loading-pill" data-thinking aria-label="AI đang suy nghĩ...">
+            <!-- giữ nguyên 3 bông tuyết cũ của ông ở đây -->
+        </div>
+        <div class="ai-stream-text"></div>
+    `;
+    chatMessages.appendChild(botDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    const thinkingEl = botDiv.querySelector("[data-thinking]");
+    const textEl = botDiv.querySelector(".ai-stream-text");
+    attachSnowTyping(thinkingEl);
+
+    streamController = new AbortController();
+    if (sendBtn) sendBtn.disabled = true;
+    if (stopBtn) stopBtn.disabled = false;
+
+    let firstChunk = true;
+    let buffer = "";
+    let fullText = "";
+
+    try {
+        const res = await fetch("/chat-stream", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                chat_id: chatId,
+                message,
+                image: imageData
+            }),
+            signal: streamController.signal
+        });
+
+        if (!res.ok || !res.body) {
+            throw new Error(`HTTP ${res.status}`);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() ?? "";
+
+            for (const rawLine of lines) {
+                const line = rawLine.trim();
+                if (!line.startsWith("data:")) continue;
+
+                const payload = line.slice(5).trim();
+                if (!payload || payload === "[DONE]") continue;
+
+                try {
+                    const data = JSON.parse(payload);
+                    if (data.delta) {
+                        if (firstChunk && thinkingEl) {
+                            thinkingEl.remove();
+                            firstChunk = false;
+                        }
+                        fullText += data.delta;
+                        if (window.marked) {
+                            textEl.innerHTML = marked.parse(fullText, { breaks: true });
+                        } else {
+                            textEl.innerHTML = fullText.replace(/\n/g, "<br>");
+                        }
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    }
+                    if (data.error && !data.delta) {
+                        throw new Error(data.error);
+                    }
+                } catch (parseErr) {
+                    if (parseErr instanceof SyntaxError) continue;
+                    throw parseErr;
+                }
+            }
+        }
+    } catch (err) {
+        if (err.name === "AbortError") {
+            fullText += fullText ? "\n\n*[Đã dừng]*" : "*[Đã dừng]*";
+            textEl.innerHTML = window.marked
+                ? marked.parse(fullText)
+                : fullText.replace(/\n/g, "<br>");
+        } else {
+            textEl.textContent = `Lỗi kết nối stream: ${err.message}`;
+        }
+    } finally {
+        if (thinkingEl && thinkingEl.isConnected) thinkingEl.remove();
+        streamController = null;
+        loadHistory();
+        if (sendBtn) sendBtn.disabled = false;
+        if (stopBtn) stopBtn.disabled = true;
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+}
+  function compressImage(dataUrl) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+            const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.8));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+    });
+}
+  async function loadHistory() {
+    const res = await fetch("/api/sessions");
+    if (!res.ok) return;
+    sessions = await res.json();
+    renderSessions(sessions);
+}
+loadHistory();
+  function setSidebarMemoryNotice(show) {
+    const el = document.getElementById("sidebarMemoryNotice");
+    if (!el) return;
+    el.hidden = !show;
 }
     </script>
 </body>
