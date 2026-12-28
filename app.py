@@ -537,6 +537,19 @@ def delete_chat():
     except Exception as e:
         traceback.print_exc()
         return jsonify({"success": False, "error": str(e)}), 500
+@app.route("/api/rename_chat", methods=["POST"])
+def rename_chat():
+    if not session.get("user"):
+        return jsonify({"success": False, "error": "Chưa đăng nhập"}), 401
+    data = request.get_json(silent=True) or {}
+    chat_id = data.get("chat_id")
+    title = str(data.get("title") or "").strip()[:80]
+    user_sessions = get_current_user_sessions()
+    if not title or chat_id not in user_sessions:
+        return jsonify({"success": False, "error": "Không đổi tên được"}), 400
+    user_sessions[chat_id]["title"] = title
+    save_user_sessions(user_sessions)
+    return jsonify({"success": True})
 
 @app.route('/google5cc9a7fb7376c26c.html')
 def google_verify():
@@ -802,7 +815,12 @@ def chat_stream():
                         "system_instruction": instructions,
                         "temperature": temp,
                         "automatic_function_calling": types.AutomaticFunctionCallingConfig(disable=True),
+                        "http_options": types.HttpOptions(timeout=10000 if model_name == "gemini-4-hydrogen" else 15000),
                     }
+                    if thinking_cfg is not None:
+                        cfg_kwargs["thinking_config"] = thinking_cfg
+                    
+                    print(f"[CHAT-STREAM] đang thử {model_name}", flush=True)
                     if thinking_cfg is not None:
                         cfg_kwargs["thinking_config"] = thinking_cfg
 
@@ -836,7 +854,7 @@ def chat_stream():
                 except Exception as e:
                     print(f"⚠️ Stream {model_name} lỗi: {e}", flush=True)
                     if idx == 0 and not use_fallback:
-                        gemini_main_locked_until = time.time() + 60
+                        gemini_main_locked_until = time.time() + 600
                         is_main_locked = True
                     if bot_response:
                         yield f"data: {json.dumps({'error': str(e), 'delta': f'\\n[Lỗi giữa chừng: {e}]', 'done': True}, ensure_ascii=False)}\n\n"
