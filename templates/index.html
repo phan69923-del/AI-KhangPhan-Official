@@ -889,7 +889,7 @@
           <a href="https://mail.google.com/mail/?view=cm&to=khangphanai.contact@gmail.com&su=B%C3%A1o%20l%E1%BB%97i%20KhangPhan%20AI&body=L%E1%BB%97i%3A%0A%0AL%C3%BAc%20%28gi%E1%BB%9D%2Fng%C3%A0y%2Fth%C3%A1ng%2Fn%C4%83m%29%3A%0A%0AC%E1%BB%A5%20th%E1%BB%83%3A%0A%0AGhi%20ch%C3%BA%20%28kh%C3%B4ng%20b%E1%BA%AFt%20bu%E1%BB%99c%29%3A%0A"
              target="_blank" rel="noopener noreferrer"
              style="display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--text-muted); text-decoration: none;">
-              <i class="fa-solid fa-bug"></i> Báo lỗi
+              ⚠️ Báo Lỗi
           </a>
       </div>
         </div>   
@@ -916,13 +916,15 @@
         <div class="chat-input-container">
             <div class="image-preview-container" id="imagePreviewContainer">
                 <img id="imagePreview" src="" alt="Preview">
+                <span id="fileName"></span>
                 <button class="remove-img-btn" onclick="removeSelectedImage()"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <div class="chat-input-box">
-                <label for="imageUpload" class="upload-btn" title="Tải ảnh lên">
-                    <i class="fa-regular fa-image"></i>
-                </label>
+          <label for="imageUpload" class="upload-btn" title="Đính kèm file">
+              <i class="fa-solid fa-paperclip"></i>
+          </label>
+          <input type="file" id="imageUpload" style="display: none;" onchange="handleImageSelect(event)"
+              accept="image/*,.pdf,.docx,.doc,.pptx,.ppt,.xlsx,.xls,.txt,.md,.rtf,.csv,.tsv,.json,.xml,.html,.mp3,.wav,.m4a,.mp4,.mov,.py,.js,.ts,.java,.c,.cpp,.go,.rs,.zip">
                 <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="handleImageSelect(event)">
             <button id="btn-generate-image" class="upload-btn" type="button" title="Tạo ảnh bằng AI">
                 <i class="fa-solid fa-palette"></i>
@@ -931,7 +933,7 @@
 
                 <textarea id="userInput" placeholder="Hỏi KhangPhan AI..." rows="1" oninput="autoResize(this)" onkeydown="checkEnter(event)"></textarea>
                 
-                <button type="button" class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                <button type="button" class="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
                 <button type="button" id="stopBtn" onclick="stopStream()" style="display:none;" title="Dừng"><i class="fa-solid fa-stop"></i></button> 
               
             </div>
@@ -1131,23 +1133,77 @@ if (modalCancelBtn) {
             }
         }
 
-        document.getElementById('userInput').addEventListener('paste', function(event) {
-            const items = (event.clipboardData || event.originalEvent.clipboardData).items;
-            for (let index in items) {
-                const item = items[index];
-                if (item.kind === 'file' && item.type.includes('image/')) {
-                    const blob = item.getAsFile();
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        selectedBase64Image = e.target.result;
-                        document.getElementById('imagePreview').src = selectedBase64Image;
-                        document.getElementById('imagePreviewContainer').classList.add('active');
-                    };
-                    reader.readAsDataURL(blob);
-                }
-            }
-        });
+let selectedFile = null;
+let isPreparing = false;
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
+function pickFile(file) {
+    if (!file) return;
+    const isImage = file.type.startsWith('image/');
+    if (!isImage && file.size > MAX_FILE_SIZE) {
+        removeSelectedImage();
+        alert('File tối đa 10MB thôi nha!');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        const preview = document.getElementById('imagePreview');
+        const fileNameEl = document.getElementById('fileName');
+        let rawData = e.target.result;
+
+        if (isImage && typeof compressImage === 'function') {
+            try {
+                rawData = await compressImage(rawData);
+            } catch (_) {
+            }
+        }
+
+        selectedBase64Image = isImage ? rawData : null;
+        selectedFile = isImage ? null : { name: file.name, data: e.target.result };
+
+        if (preview) {
+            preview.src = isImage ? rawData : '';
+            preview.style.display = isImage ? '' : 'none';
+        }
+        if (fileNameEl) {
+            fileNameEl.textContent = isImage ? '' : '📋 ' + file.name;
+        }
+        document.getElementById('imagePreviewContainer')?.classList.add('active');
+    };
+    reader.readAsDataURL(file);
+}
+
+document.getElementById('userInput').addEventListener('paste', function(event) {
+    const clipboardData = event.clipboardData || event.originalEvent?.clipboardData;
+    const items = clipboardData?.items || [];
+    for (const item of items) {
+        if (item.kind === 'file') {
+            const f = item.getAsFile();
+            if (f) pickFile(f);
+        }
+    }
+});
+
+function handleImageSelect(event) {
+    const file = event.target?.files?.[0];
+    pickFile(file);
+}
+
+function removeSelectedImage() {
+    selectedBase64Image = null;
+    selectedFile = null;
+    const preview = document.getElementById('imagePreview');
+    const fileNameEl = document.getElementById('fileName');
+    if (preview) {
+        preview.src = '';
+        preview.style.display = 'none';
+    }
+    if (fileNameEl) fileNameEl.textContent = '';
+    document.getElementById('imagePreviewContainer')?.classList.remove('active');
+    const input = document.getElementById('imageUpload');
+    if (input) input.value = '';
+}
         function handleImageSelect(event) {
             const file = event.target.files[0];
             if (file) {
@@ -1252,8 +1308,11 @@ function switchChat(chatId, sessionList) {
             const msgDiv = document.createElement('div');
             msgDiv.className = msg.role === 'user' ? 'message user' : 'message bot';
             
-            if (msg.image) {
-                msgDiv.innerHTML = `${msg.text ? msg.text + '<br>' : ''}<img src="${msg.image}" alt="Uploaded image">`;
+            if (msg.file_name) {
+                    msgDiv.style.whiteSpace = 'pre-wrap';
+                    msgDiv.textContent = (msg.text ? msg.text + '\n' : '') + '📋 ' + msg.file_name;
+                } else if (msg.image) {
+                    msgDiv.innerHTML = `${msg.text ? msg.text + '<br>' : ''}<img src="${msg.image}" alt="Uploaded image">`;
             } else if (CURRENT_USER_NAME && msg.text === DEFAULT_GREETING) {
                 msgDiv.innerHTML = DEFAULT_GREETING_HTML;
             } else {
@@ -1710,18 +1769,24 @@ async function sendMessage() {
     const stopBtn = document.getElementById("stopBtn");
 
     const message = (input?.value || "").trim();
-    const imageData = selectedBase64Image && await compressImage(selectedBase64Image);
+    const imageData = selectedBase64Image || null;
+    const file = selectedFile || null;
     const chatId = typeof currentChatId !== "undefined" ? currentChatId : "default";
 
-    if ((!message && !imageData) || streamController) return;
+    if ((!message && !imageData && !file) || streamController) return;
 
     const userDiv = document.createElement("div");
     userDiv.className = "message user";
     userDiv.textContent = message;
+    if (file) {
+        const tag = document.createElement("div");
+        tag.textContent = "📋 " + file.name;
+        userDiv.appendChild(tag);
+    }
     if (imageData) {
-      const img = document.createElement("img");
-      img.src = imageData;
-      userDiv.appendChild(img);
+        const img = document.createElement("img");
+        img.src = imageData;
+        userDiv.appendChild(img);
     }
     chatMessages.appendChild(userDiv);
     removeSelectedImage();
@@ -1732,18 +1797,15 @@ async function sendMessage() {
 
     const botDiv = document.createElement("div");
     botDiv.className = "message bot";
-    botDiv.innerHTML = `
-        <div class="snow-loading-pill" data-thinking aria-label="AI đang suy nghĩ...">
-            <!-- giữ nguyên 3 bông tuyết cũ của ông ở đây -->
-        </div>
-        <div class="ai-stream-text"></div>
-    `;
+    botDiv.innerHTML = `<div data-thinking></div><div class="ai-stream-text"></div>`;
     chatMessages.appendChild(botDiv);
     chatMessages.scrollTop = chatMessages.scrollHeight;
 
     const thinkingEl = botDiv.querySelector("[data-thinking]");
     const textEl = botDiv.querySelector(".ai-stream-text");
-    attachSnowTyping(thinkingEl);
+    if (typeof attachSnowTyping === "function" && thinkingEl) {
+        attachSnowTyping(thinkingEl);
+    }
 
     streamController = new AbortController();
     if (sendBtn) sendBtn.disabled = true;
@@ -1760,7 +1822,8 @@ async function sendMessage() {
             body: JSON.stringify({
                 chat_id: chatId,
                 message,
-                image: imageData
+                image: imageData,
+                file
             }),
             signal: streamController.signal
         });
@@ -1828,36 +1891,6 @@ async function sendMessage() {
         if (stopBtn) stopBtn.disabled = true;
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
-}
-  function compressImage(dataUrl) {
-    return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-            const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#fff";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.8));
-        };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
-    });
-}
-  async function loadHistory() {
-    const res = await fetch("/api/sessions");
-    if (!res.ok) return;
-    sessions = await res.json();
-    renderSessions(sessions);
-}
-loadHistory();
-  function setSidebarMemoryNotice(show) {
-    const el = document.getElementById("sidebarMemoryNotice");
-    if (!el) return;
-    el.hidden = !show;
 }
     </script>
 </body>
