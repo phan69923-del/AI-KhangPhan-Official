@@ -403,14 +403,10 @@
 
         .chat-messages {
             flex: 1;
-            overflow-y: auto;
-            padding: 20px 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            max-width: 980px;
             width: 100%;
+            max-width: 980px;
             margin: 0 auto;
+            padding: 20px 24px;
         }
         .message {
             padding: 12px 16px;
@@ -934,12 +930,12 @@
                 <button type="button" id="stopBtn" onclick="stopStream()" style="display:none;" title="Dừng"><i class="fa-solid fa-stop"></i></button>
             </div>
         </div>
-
-        </div>
-        <div style="font-size: 12px; color: #9aa0a6; text-align: center; margin-top: 12px; margin-bottom: 12px; width: 100%;">
-    KhangPhan AI là mô hình AI và có thể mắc sai sót.
-</div>
+      <div style="font-size: 12px; color: #9aa0a6; text-align: center; margin-top: 12px; margin-bottom: 12px; width: 100%;">
+          KhangPhan AI là mô hình AI và có thể mắc sai sót.
+      </div>
     </div>
+        </div>
+        
     <div id="customDeleteModal" class="modal-overlay">
         <div class="modal-box">
             <h3>Bạn muốn xoá cuộc trò chuyện?</h3>
@@ -961,12 +957,34 @@
     </div>
 
 <script>
+    async function loadChatHistory() {
+        setSidebarMemoryNotice(true);
+        try {
+            const res = await fetch("/api/sessions", { credentials: "same-origin" });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const data = await res.json();
+    
+            if (data && typeof data === "object" && Object.keys(data).length > 0) {
+                sessions = data;
+                const ids = Object.keys(sessions);
+                currentChatId = ids[0];
+                switchChat(currentChatId, sessions);
+                return;
+            }
+            renderSessions(sessions);
+        } catch (err) {
+            console.error("Lỗi tải lịch sử chat:", err);
+            renderSessions(sessions);
+        } finally {
+            setSidebarMemoryNotice(false);
+        }
+    }
     function closeNoticeModal() {
     const modal = document.getElementById("customNoticeModal");
     if (modal) {
         modal.style.display = "none";
     }
-}
+
 
 function openNoticeModal(title, desc, onClose) {
     const modal = document.getElementById("customNoticeModal");
@@ -1561,9 +1579,11 @@ async function deleteChat(chatId) {
 }
 
           document.addEventListener("DOMContentLoaded", () => {
-        if (typeof setSidebarMemoryNotice === "function") {
-            setSidebarMemoryNotice(true);
-        }
+              if (typeof loadChatHistory === "function") {
+                  loadChatHistory();
+              } else if (typeof setSidebarMemoryNotice === "function") {
+                  setSidebarMemoryNotice(true);
+              }
         const sendBtn = document.querySelector('.send-btn');
         if (sendBtn) {
             const newSendBtn = sendBtn.cloneNode(true);
@@ -1885,7 +1905,7 @@ async function sendMessage() {
     } finally {
         if (thinkingEl && thinkingEl.isConnected) thinkingEl.remove();
         streamController = null;
-        loadHistory();
+        loadChatHistory()
         if (sendBtn) sendBtn.disabled = false;
         if (stopBtn) stopBtn.disabled = true;
         chatMessages.scrollTop = chatMessages.scrollHeight;
