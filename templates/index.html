@@ -17,7 +17,7 @@
     <meta name="description" content="KhangPhan AI - Dự án web AI phát triển bởi Khang Phan tên đầy đủ là Phan Tăng Hoàng Khang, lớp 7, P.Long Khánh,TP. Đồng Nai.">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KhangPhan AI - Trợ lý ảo thông minh</title>
+    <title> KhangPhan AI </title>
     <meta name="description" content="KhangPhan AI - Trợ lý ảo thông minh Thứ Nhì THẾ GIỚII">
     <meta name="google-site-verification" content="T2NIc1GjEv1-enzeHdfdXPBLU5-QT9UWrViQRTYAKxc" />
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
@@ -715,97 +715,89 @@
                 display: flex;
             }
         }
-.image-loading-skeleton {
-    width: 100%;
-    max-width: 360px;
-    height: 360px;
-    border-radius: 16px;
-    margin-top: 10px;
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(135deg, #1e1e26 0%, #252530 100%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-}
-
-.image-loading-skeleton::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 16px;
-    padding: 2px;
-    background: linear-gradient(90deg, rgba(168, 85, 247, 0.5), rgba(234, 179, 8, 0.5), transparent);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-}
-
-.image-loading-skeleton::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
-    animation: shimmerSweep 1.8s infinite ease-in-out;
-}
-
-@keyframes shimmerSweep {
-    0% { left: -100%; }
-    100% { left: 100%; }
-}
-.message.bot.kp-snow-msg {
-    display: inline-flex;
-    align-items: center;
-    padding: 10px 14px;
-}
-
-.kp-snow-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.28);
-}
-
-.kp-snowflake {
-    width: 20px;
-    height: 20px;
-    transform-origin: center;
-    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
-    animation: kpSnowHop 1.3s ease-in-out infinite;
-}
-
-.kp-snowflake.s2 {
-    width: 17px;
-    height: 17px;
-    animation-delay: 0.2s;
-}
-
-.kp-snowflake.s3 {
-    width: 20px;
-    height: 20px;
-    animation-delay: 0.4s;
-}
-
-@keyframes kpSnowHop {
-    0%, 100% {
-        transform: translateY(2px) rotate(0deg) scale(0.92);
-        opacity: 0.8;
+    .image-loading-skeleton {
+        width: 100%;
+        max-width: 360px;
+        height: 360px;
+        border-radius: 16px;
+        margin-top: 10px;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #1e1e26 0%, #252530 100%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
     }
-    45% {
-        transform: translateY(-7px) rotate(60deg) scale(1.08);
-        opacity: 1;
+    
+    .image-loading-skeleton::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 16px;
+        padding: 2px;
+        background: linear-gradient(90deg, rgba(168, 85, 247, 0.5), rgba(234, 179, 8, 0.5), transparent);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
     }
-    75% {
-        transform: translateY(0px) rotate(90deg) scale(1);
-        opacity: 0.92;
+    
+    .image-loading-skeleton::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+        animation: shimmerSweep 1.8s infinite ease-in-out;
     }
-}
+    
+    @keyframes shimmerSweep {
+        0% { left: -100%; }
+        100% { left: 100%; }
+    }
+    .message.bot.kp-coin-msg {
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 14px;
+    }
+    .kp-coin-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: rgba(24, 7, 11, 0.78);
+        border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+    .kp-coin {
+        position: relative;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #fef08a 0%, #facc15 45%, #b45309 100%);
+        border: 1.5px solid #fde047;
+        box-shadow: 0 0 10px rgba(250, 204, 21, 0.55), inset 0 0 3px rgba(120, 53, 15, 0.7);
+        animation: kpCoinBounce 1.2s ease-in-out infinite;
+    }
+    .kp-coin::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 5.5px;
+        height: 5.5px;
+        transform: translate(-50%, -50%);
+        background: #220a10;
+        border: 1px solid #f59e0b;
+        border-radius: 1px;
+    }
+    .kp-coin:nth-child(2) { animation-delay: 0.16s; }
+    .kp-coin:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes kpCoinBounce {
+        0%, 80%, 100% { transform: translateY(0) scale(0.95); filter: brightness(0.9); }
+        40% { transform: translateY(-6px) scale(1.06); filter: brightness(1.25); }
+    }
       #userInput {
         resize: none;
         overflow-y: auto;
@@ -895,7 +887,7 @@
         <div class="sidebar-footer">
             <div>Khang Phan WorkSpace</div>
         </div>
-    </div>
+        </div>   
 
     <div class="main-chat" id="mainChat">
         <div class="chat-header">
@@ -909,7 +901,7 @@
        <div class="chat-messages" id="chatMessages">
             <div class="message bot" id="welcomeGreeting">
                 {% if user_name %}
-                    ❄️Chào <strong>{{ user_name }}</strong>! Chúc bạn một mùa Noel dzui zẻ nhóo🌟🎄🎁	
+                     🌸Chào <strong>{{ user_name }}</strong>! Chúc bạn năm mới An Khang Thịnh Vượng, luôn đồng hành cùng KhangPhan AI nhé🌼💰🧧 
                 {% else %}
                     Chào bạn! Tôi có thể giúp gì cho bạn hôm nay?
                 {% endif %}
@@ -943,7 +935,6 @@
     KhangPhan AI là mô hình AI và có thể mắc sai sót.
 </div>
     </div>
-
     <div id="customDeleteModal" class="modal-overlay">
         <div class="modal-box">
             <h3>Bạn muốn xoá cuộc trò chuyện?</h3>
@@ -1182,8 +1173,14 @@ if (modalCancelBtn) {
             chatMessages.innerHTML = `<div class="message bot">${DEFAULT_GREETING_HTML}</div>`;
             renderSessions(sessions);
         }
-
+        
+        const DEFAULT_TITLE = document.title;
+        function updatePageTitle(title) {
+            const isNamed = title && title !== "Cuộc trò chuyện mới" && title !== "Lời chào";
+            document.title = isNamed ? `${title} - KhangPhan AI` : DEFAULT_TITLE;
+        }
         function renderSessions(sessionList) {
+            updatePageTitle(sessionList[currentChatId]?.title);
             const chatHistoryContainer = document.getElementById('chatHistory');
             chatHistoryContainer.innerHTML = '';
         
@@ -1297,6 +1294,16 @@ function switchChat(chatId, sessionList) {
         
                 const newTitle = save ? (input.value.trim() || oldTitle) : oldTitle;
                 sessions[chatId].title = newTitle;
+                if (chatId === currentChatId) updatePageTitle(newTitle);
+                if (save && newTitle !== oldTitle) {
+                    fetch("/api/rename_chat", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ chat_id: chatId, title: newTitle })
+                    })
+                        .then(res => { if (!res.ok) throw new Error(); })
+                        .catch(() => notifyUser("Chưa lưu được tên mới lên server!", true));
+                }
         
                 const newSpan = document.createElement('span');
                 newSpan.className = 'history-text';
@@ -1513,37 +1520,19 @@ async function deleteChat(chatId) {
             }
         }
         function attachSnowTyping(el) {
-    el.classList.add("kp-snow-msg");
+    el.classList.add("kp-coin-msg");
     el.innerHTML = `
-        <span class="kp-snow-group" aria-hidden="true">
-            <svg class="kp-snowflake s1" viewBox="0 0 36 36" fill="none">
-                <g stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 4V32M4 18H32M8.1 8.1L27.9 27.9M27.9 8.1L8.1 27.9" />
-                    <path d="M14 7.5L18 11.5L22 7.5M14 28.5L18 24.5L22 28.5" />
-                    <path d="M7.5 14L11.5 18L7.5 22M28.5 14L24.5 18L28.5 22" />
-                </g>
-            </svg>
-            <svg class="kp-snowflake s2" viewBox="0 0 36 36" fill="none">
-                <g stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 4V32M4 18H32M8.1 8.1L27.9 27.9M27.9 8.1L8.1 27.9" />
-                    <path d="M14 7.5L18 11.5L22 7.5M14 28.5L18 24.5L22 28.5" />
-                    <path d="M7.5 14L11.5 18L7.5 22M28.5 14L24.5 18L28.5 22" />
-                </g>
-            </svg>
-            <svg class="kp-snowflake s3" viewBox="0 0 36 36" fill="none">
-                <g stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 4V32M4 18H32M8.1 8.1L27.9 27.9M27.9 8.1L8.1 27.9" />
-                    <path d="M14 7.5L18 11.5L22 7.5M14 28.5L18 24.5L22 28.5" />
-                    <path d="M7.5 14L11.5 18L7.5 22M28.5 14L24.5 18L28.5 22" />
-                </g>
-            </svg>
+        <span class="kp-coin-group" aria-hidden="true">
+            <span class="kp-coin"></span>
+            <span class="kp-coin"></span>
+            <span class="kp-coin"></span>
         </span>
     `;
-   return () => {
-    el.classList.remove("kp-snow-msg");
-    const group = el.querySelector(".kp-snow-group");
-    if (group) group.remove();
-};
+    return () => {
+        el.classList.remove("kp-coin-msg");
+        const group = el.querySelector(".kp-coin-group");
+        if (group) group.remove();
+    };
 }
 
         async function sendMessage() {
