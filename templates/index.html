@@ -1563,20 +1563,21 @@ async function deleteChat(chatId) {
 }
 
           document.addEventListener("DOMContentLoaded", () => {
-              setSidebarMemoryNotice(true);
-              const sendBtn = document.querySelector('.send-btn');
-              if (sendBtn) {
-                  const newSendBtn = sendBtn.cloneNode(true);
-                  sendBtn.parentNode.replaceChild(newSendBtn, sendBtn);
-          
-                  newSendBtn.addEventListener('click', (e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      sendMessage();
-                  });
-              }
-          });
+        if (typeof setSidebarMemoryNotice === "function") {
+            setSidebarMemoryNotice(true);
+        }
+        const sendBtn = document.querySelector('.send-btn');
+        if (sendBtn) {
+            const newSendBtn = sendBtn.cloneNode(true);
+            sendBtn.parentNode.replaceChild(newSendBtn, sendBtn);
 
+            newSendBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                sendMessage();
+            });
+        }
+    });
         function checkEnter(event) {
             if (event.key === 'Enter' && !event.shiftKey) {
                 event.preventDefault();
