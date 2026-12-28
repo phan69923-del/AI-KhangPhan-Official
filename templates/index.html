@@ -920,23 +920,21 @@
                 <button class="remove-img-btn" onclick="removeSelectedImage()"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-          <label for="imageUpload" class="upload-btn" title="Đính kèm file">
-              <i class="fa-solid fa-paperclip"></i>
-          </label>
-          <input type="file" id="imageUpload" style="display: none;" onchange="handleImageSelect(event)"
-              accept="image/*,.pdf,.docx,.doc,.pptx,.ppt,.xlsx,.xls,.txt,.md,.rtf,.csv,.tsv,.json,.xml,.html,.mp3,.wav,.m4a,.mp4,.mov,.py,.js,.ts,.java,.c,.cpp,.go,.rs,.zip">
-                <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="handleImageSelect(event)">
-            <button id="btn-generate-image" class="upload-btn" type="button" title="Tạo ảnh bằng AI">
-                <i class="fa-solid fa-palette"></i>
-            </button>
-
-
+         <div class="chat-input-box">
+                <label for="imageUpload" class="upload-btn" title="Đính kèm file">
+                    <i class="fa-solid fa-paperclip"></i>
+                </label>
+                <input type="file" id="imageUpload" style="display: none;" onchange="handleImageSelect(event)"
+                    accept="image/*,.pdf,.docx,.doc,.pptx,.ppt,.xlsx,.xls,.txt,.md,.rtf,.csv,.tsv,.json,.xml,.html,.mp3,.wav,.m4a,.mp4,.mov,.py,.js,.ts,.java,.c,.cpp,.go,.rs,.zip">
+                <button id="btn-generate-image" class="upload-btn" type="button" title="Tạo ảnh bằng AI">
+                    <i class="fa-solid fa-palette"></i>
+                </button>
                 <textarea id="userInput" placeholder="Hỏi KhangPhan AI..." rows="1" oninput="autoResize(this)" onkeydown="checkEnter(event)"></textarea>
-                
                 <button type="button" class="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
-                <button type="button" id="stopBtn" onclick="stopStream()" style="display:none;" title="Dừng"><i class="fa-solid fa-stop"></i></button> 
-              
+                <button type="button" id="stopBtn" onclick="stopStream()" style="display:none;" title="Dừng"><i class="fa-solid fa-stop"></i></button>
             </div>
+        </div>
+
         </div>
         <div style="font-size: 12px; color: #9aa0a6; text-align: center; margin-top: 12px; margin-bottom: 12px; width: 100%;">
     KhangPhan AI là mô hình AI và có thể mắc sai sót.
