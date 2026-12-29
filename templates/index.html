@@ -957,6 +957,29 @@
     </div>
 
 <script>
+    function compressImage(dataUrl) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                const ctx = canvas.getContext("2d");
+                ctx.fillStyle = "#fff";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL("image/jpeg", 0.8));
+            };
+            img.onerror = () => resolve(dataUrl);
+            img.src = dataUrl;
+        });
+    }
+    
+    function setSidebarMemoryNotice(show) {
+        const el = document.getElementById("sidebarMemoryNotice");
+        if (el) el.hidden = !show;
+    }
     async function loadChatHistory() {
         setSidebarMemoryNotice(true);
         try {
@@ -967,7 +990,7 @@
             if (data && typeof data === "object" && Object.keys(data).length > 0) {
                 sessions = data;
                 const ids = Object.keys(sessions);
-                currentChatId = ids[0];
+                if (!sessions[currentChatId]) currentChatId = ids[0];
                 switchChat(currentChatId, sessions);
                 return;
             }
@@ -984,6 +1007,7 @@
     if (modal) {
         modal.style.display = "none";
     }
+  }
 
 
 function openNoticeModal(title, desc, onClose) {
