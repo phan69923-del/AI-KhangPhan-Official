@@ -1246,24 +1246,7 @@ function removeSelectedImage() {
     const input = document.getElementById('imageUpload');
     if (input) input.value = '';
 }
-        function handleImageSelect(event) {
-            const file = event.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    selectedBase64Image = e.target.result;
-                    document.getElementById('imagePreview').src = selectedBase64Image;
-                    document.getElementById('imagePreviewContainer').classList.add('active');
-                };
-                reader.readAsDataURL(file);
-            }
-        }
-
-        function removeSelectedImage() {
-            selectedBase64Image = null;
-            document.getElementById('imagePreviewContainer').classList.remove('active');
-            document.getElementById('imageUpload').value = '';
-        }
+        
 
         function startNewChat() {
             currentChatId = 'chat_' + Date.now();
