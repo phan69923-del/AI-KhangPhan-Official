@@ -1,12 +1,3 @@
-# Bản quyền: Mã nguồn thuộc về KhangPhan (Phan Tăng Hoàng Khang)
-# Nguồn: Vui lòng ghi rõ nguồn khi trích dẫn hoặc nhắc đến 
-# Chủ sở hữu bản quyền: Thuộc về KhangPhan (Phan Tăng Hoàng Khang) 
-# Phạm vi chia sẻ: Code chia sẻ để tham khảo, vui lòng không sao chép sử dụng trái phép 
-#Copyright: All rights reserved by KhangPhan (Phan Tăng Hoàng Khang).
-#Source: Please give proper credit when referencing or mentioning.
-#Copyright Owner: Belongs to KhangPhan (Phan Tăng Hoàng Khang)
-#Sharing Scope: Shared for reference only, please do not copy for unauthorized use.
-
 import os
 import time
 import base64
@@ -753,13 +744,17 @@ def extract_text(name, data):
     if ext == "pptx":
         from pptx import Presentation
         out = []
-        for n, slide in enumerate(Presentation(io.BytesIO(data)).slides, 1):
-            out.append(f"--- Slide {n} ---")
-            for s in slide.shapes:
-                if s.has_text_frame:
+        def walk(shapes):
+            for s in shapes:
+                if hasattr(s, "shapes"):      
+                    walk(s.shapes)
+                elif s.has_text_frame:
                     out.append(s.text_frame.text)
                 elif getattr(s, "has_table", False):
-                    out += [" | ".join(c.text for c in r.cells) for r in s.table.rows]
+                    out.extend(" | ".join(c.text for c in r.cells) for r in s.table.rows)
+        for n, slide in enumerate(Presentation(io.BytesIO(data)).slides, 1):
+            out.append(f"--- Slide {n} ---")
+            walk(slide.shapes)
         return "\n".join(out)
     if ext == "xlsx":
         from openpyxl import load_workbook
