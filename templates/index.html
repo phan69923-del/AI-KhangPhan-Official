@@ -992,11 +992,15 @@
             if (data && typeof data === "object" && Object.keys(data).length > 0) {
                 sessions = data;
                 const ids = Object.keys(sessions);
-                if (!sessions[currentChatId]) currentChatId = ids[0];
-                switchChat(currentChatId, sessions);
+                if (sessions[currentChatId]) {
+                    switchChat(currentChatId, sessions);
+                } else {
+                    renderSessions(sessions);
+                }
                 return;
             }
             renderSessions(sessions);
+          
         } catch (err) {
             console.error("Lỗi tải lịch sử chat:", err);
             renderSessions(sessions);
