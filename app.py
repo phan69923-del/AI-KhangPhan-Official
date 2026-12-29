@@ -994,7 +994,7 @@ def chat_stream():
                         "system_instruction": instructions,
                         "temperature": temp,
                         "automatic_function_calling": types.AutomaticFunctionCallingConfig(disable=True),
-                        "http_options": types.HttpOptions(timeout=60000 if file_data else 10000 if model_name == "gemini-4-hydrogen" else 15000),
+                        "http_options": types.HttpOptions(timeout=60000 if file_data or images else 10000 if model_name == "gemini-4-hydrogen" else 15000),
                     }
                     if thinking_cfg is not None:
                         cfg_kwargs["thinking_config"] = thinking_cfg
