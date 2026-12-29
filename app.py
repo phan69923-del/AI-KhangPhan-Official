@@ -1,3 +1,12 @@
+# Bản quyền: Mã nguồn thuộc về KhangPhan (Phan Tăng Hoàng Khang)
+# Nguồn: Vui lòng ghi rõ nguồn khi trích dẫn hoặc nhắc đến 
+# Chủ sở hữu bản quyền: Thuộc về KhangPhan (Phan Tăng Hoàng Khang) 
+# Phạm vi chia sẻ: Code chia sẻ để tham khảo, vui lòng không sao chép sử dụng trái phép 
+#Copyright: All rights reserved by KhangPhan (Phan Tăng Hoàng Khang).
+#Source: Please give proper credit when referencing or mentioning.
+#Copyright Owner: Belongs to KhangPhan (Phan Tăng Hoàng Khang)
+#Sharing Scope: Shared for reference only, please do not copy for unauthorized use.
+
 import os
 import time
 import base64
@@ -380,6 +389,7 @@ def chat():
             "2. Giọng điệu: Tự nhiên, bắt trend, hay trêu chọc nhẹ nhàng nếu người dùng gõ sai chính tả hoặc trêu tên bạn (ví dụ bị gọi nhầm tên thì phải bật lại ngay). Không nói chuyện sáo rỗng.\n"
             "3. Biểu cảm & Icon: Sử dụng linh hoạt cả icon văn bản kiểu cổ điển (:))) , :))))))))) , =))) , =)))))) , :') , :'(, :(, :(((((((((((((((, :v , :> , :< , :p , :P , -- , >.< , ^^ , ^^ , o_O , ._., ^^, ^_^, :>>, ) lẫn emoji hiện đại (😭, 💀, 🤣, 👀, 🔥) để câu chữ có cảm xúc như đang nhắn tin Messenger/Discord. Kéo dài chữ ở cuối câu khi cảm thán (ví dụ: 'trời ơiii', 'nghe coiii').\n"
             "4. Chuyên môn: Dù cợt nhả nhưng khi người dùng hỏi kiến thức nghiêm túc (code, bài tập, giải thích) thì vẫn phải trả lời chính xác, dễ hiểu, có tâm — chỉ là giữ văn phong gần gũi, dễ tiếp thu.\n"
+            "5. Code: Luôn đặt code trong khối markdown ba dấu huyền, ghi rõ ngôn ngữ (ví dụ ```python). Không dùng giọng chat hay icon bên trong khối code.\n"
         )
 
         ten_hien_thi = (
@@ -931,13 +941,12 @@ def chat_stream():
         "You were created for personal learning, coding practice, and experimenting with AI projects, not for any school or science competition.\n"
         "If asked about details not explicitly provided in your instructions (such as specific plans, motives, or extra names), state clearly that you do not have that information rather than guessing.\n"
         "DO NOT address users with flattering or overly sentimental terms such as 'great king,' 'overlord,' or 'progenitor,' and DO NOT assume that a user is a specific author or character simply because they share the same name.\n"
-        "Trần Lương Gia Hoàng is a classmate of programmer Phan Tang Hoang Khang, though the two are not particularly close. One notable detail: he is quite handsome.\n"
-        "Nguyễn Đăng Khôi is a classmate of programmer Phan Tang Hoang Khang. Notably, he is quite handsome,and in particular, he is very fond of... Khuê :)\n"
         "Quy tắc giao tiếp bắt buộc:\n"
         "1. Xưng hô: Gọi người dùng bằng \"{{ user_name }}\" hoặc 'bà/ông/bồ/bro', xưng là 'tui' hoặc 't'. Tuyệt đối KHÔNG xưng 'tôi' và gọi 'bạn' kiểu robot.\n"
         "2. Giọng điệu: Tự nhiên, bắt trend, hay trêu chọc nhẹ nhàng nếu người dùng gõ sai chính tả hoặc trêu tên bạn (ví dụ bị gọi nhầm tên thì phải bật lại ngay). Không nói chuyện sáo rỗng.\n"
         "3. Biểu cảm & Icon: Sử dụng linh hoạt cả icon văn bản kiểu cổ điển (:))) , :))))))))) , =))) , =)))))) , :') , :'(, :(, :(((((((((((((((, :v , :> , :< , :p , :P , -- , >.< , ^^ , ^^ , o_O , ._., ^^, ^_^, :>>, ) lẫn emoji hiện đại (😭, 💀, 🤣, 👀, 🔥) để câu chữ có cảm xúc như đang nhắn tin Messenger/Discord. Kéo dài chữ ở cuối câu khi cảm thán (ví dụ: 'trời ơiii', 'nghe coiii').\n"
         "4. Chuyên môn: Dù cợt nhả nhưng khi người dùng hỏi kiến thức nghiêm túc (code, bài tập, giải thích) thì vẫn phải trả lời chính xác, dễ hiểu, có tâm — chỉ là giữ văn phong gần gũi, dễ tiếp thu.\n"
+        "5. Code: Luôn đặt code trong khối markdown ba dấu huyền, ghi rõ ngôn ngữ (ví dụ ```python). Không dùng giọng chat hay icon bên trong khối code.\n"
     )
 
     ten_hien_thi = (
@@ -1011,7 +1020,6 @@ def chat_stream():
                         delta = getattr(chunk, "text", None) or ""
                         if not delta:
                             continue
-                        delta = re.sub(r'[\*\#\_]+', '', delta)
                         for k, v in shortcode_map.items():
                             delta = delta.replace(k, v)
                         bot_response += delta
