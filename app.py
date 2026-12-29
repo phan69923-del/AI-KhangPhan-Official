@@ -330,15 +330,14 @@ def chat():
         for msg in user_sessions[chat_id]["messages"]:
             role = "user" if msg["role"] == "user" else "model"
             content_parts = []
-            if "image" in msg and msg["image"]:
-                try:
-                    if msg["image"].startswith("data:image"):
-                        header, encoded = msg["image"].split(",", 1)
-                        mime_type = header.split(";")[0].split(":")[1]
-                        image_bytes = base64.b64decode(encoded)
-                        content_parts.append(types.Part.from_bytes(data=image_bytes, mime_type=mime_type))
-                except Exception:
-                    pass
+        for src in msg.get("images") or [msg.get("image")]:
+            try:
+                if src and src.startswith("data:image"):
+                    header, encoded = src.split(",", 1)
+                    mime_type = header.split(";")[0].split(":")[1]
+                    content_parts.append(types.Part.from_bytes(data=base64.b64decode(encoded), mime_type=mime_type))
+            except Exception:
+                pass
             if "text" in msg and msg["text"]:
                 content_parts.append(types.Part.from_text(text=msg["text"]))
             if content_parts:
@@ -863,10 +862,10 @@ def chat_stream():
     data = request.get_json(silent=True) or {}
     chat_id = data.get("chat_id")
     user_message = data.get("message")
-    image_data = data.get("image")
+    images = (data.get("images") or [])[:5]
     file_data = data.get("file")
 
-    if not chat_id or (not user_message and not image_data and not file_data):
+    if not chat_id or (not user_message and not images and not file_data):
         return jsonify({"error": "Thiếu thông tin tin nhắn hoặc hình ảnh"}), 400
 
     user_sessions = get_current_user_sessions()
@@ -897,21 +896,13 @@ def chat_stream():
             gemini_contents.append(types.Content(role=role, parts=content_parts))
 
     current_new_parts = []
-    if image_data:
+    for src in images:
         try:
-            header, encoded = image_data.split(",", 1)
+            header, encoded = src.split(",", 1)
             mime_type = header.split(";")[0].split(":")[1]
-            image_bytes = base64.b64decode(encoded)
-            file_ext = mime_type.split("/")[-1]
-            if file_ext not in ["png", "jpeg", "jpg", "webp"]:
-                file_ext = "jpg"
-            temp_filename = f"img_{int(time.time() * 1000)}.{file_ext}"
-            temp_file_path = os.path.join(TEMP_UPLOAD_FOLDER, temp_filename)
-            with open(temp_file_path, "wb") as f:
-                f.write(image_bytes)
-            current_new_parts.append(types.Part.from_bytes(data=image_bytes, mime_type=mime_type))
+            current_new_parts.append(types.Part.from_bytes(data=base64.b64decode(encoded), mime_type=mime_type))
         except Exception as e:
-            print(f"Lỗi xử lý ảnh tạm: {e}")
+            print(f"Lỗi xử lý ảnh: {e}")
             
     file_name, file_text = "", ""
     if file_data:
@@ -1029,8 +1020,8 @@ def chat_stream():
                         if user_message and not any(m["role"] == "user" for m in user_sessions[chat_id]["messages"]):
                             user_sessions[chat_id]["title"] = tao_ten_chat(user_message) or user_sessions[chat_id]["title"]
                         user_msg_obj = {"role": "user", "text": user_message if user_message else ""}
-                        if image_data:
-                            user_msg_obj["image"] = image_data
+                        if images:
+                            user_msg_obj["images"] = images
                         if file_name:
                                 user_msg_obj["file_name"] = file_name
                                 user_msg_obj["file_text"] = file_text
