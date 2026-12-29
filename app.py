@@ -332,14 +332,14 @@ def chat():
         for msg in user_sessions[chat_id]["messages"]:
             role = "user" if msg["role"] == "user" else "model"
             content_parts = []
-        for src in msg.get("images") or [msg.get("image")]:
-            try:
-                if src and src.startswith("data:image"):
-                    header, encoded = src.split(",", 1)
-                    mime_type = header.split(";")[0].split(":")[1]
-                    content_parts.append(types.Part.from_bytes(data=base64.b64decode(encoded), mime_type=mime_type))
-            except Exception:
-                pass
+            for src in msg.get("images") or [msg.get("image")]:
+                try:
+                    if src and src.startswith("data:image"):
+                        header, encoded = src.split(",", 1)
+                        mime_type = header.split(";")[0].split(":")[1]
+                        content_parts.append(types.Part.from_bytes(data=base64.b64decode(encoded), mime_type=mime_type))
+                except Exception:
+                    pass
             if "text" in msg and msg["text"]:
                 content_parts.append(types.Part.from_text(text=msg["text"]))
             if content_parts:
