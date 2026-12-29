@@ -1,14 +1,12 @@
-<!--
-Bản quyền: Mã nguồn thuộc về KhangPhan (Phan Tăng Hoàng Khang)
-Nguồn: Vui lòng ghi rõ nguồn khi trích dẫn hoặc nhắc đến
-Chủ sở hữu bản quyền: Thuộc về KhangPhan (Phan Tăng Hoàng Khang)
-Phạm vi chia sẻ: Code chia sẻ để tham khảo, vui lòng không sao chép sử dụng trái phép
+# Bản quyền: Mã nguồn thuộc về KhangPhan (Phan Tăng Hoàng Khang)
+# Nguồn: Vui lòng ghi rõ nguồn khi trích dẫn hoặc nhắc đến 
+# Chủ sở hữu bản quyền: Thuộc về KhangPhan (Phan Tăng Hoàng Khang) 
+# Phạm vi chia sẻ: Code chia sẻ để tham khảo, vui lòng không sao chép sử dụng trái phép 
+#Copyright: All rights reserved by KhangPhan (Phan Tăng Hoàng Khang).
+#Source: Please give proper credit when referencing or mentioning.
+#Copyright Owner: Belongs to KhangPhan (Phan Tăng Hoàng Khang)
+#Sharing Scope: Shared for reference only, please do not copy for unauthorized use.
 
-Copyright: All rights reserved by KhangPhan (Phan Tăng Hoàng Khang).
-Source: Please give proper credit when referencing or mentioning.
-Copyright Owner: Belongs to KhangPhan (Phan Tăng Hoàng Khang)
-Sharing Scope: Shared for reference only, please do not copy for unauthorized use.
--->
 import os
 import time
 import base64
@@ -17,6 +15,9 @@ import re
 import certifi
 import random
 import json
+import io
+import struct
+import zipfile
 from datetime import datetime, timezone, timedelta
 from flask import Flask, request, jsonify, session, send_from_directory, redirect, url_for, render_template, Response, stream_with_context
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -113,7 +114,6 @@ def fetch_short_context(query: str, max_results: int = 3) -> str:
 
 app = Flask(__name__)
 application = app
-
 is_main_locked = False
 gemini_main_locked_until = 0
 
@@ -140,6 +140,7 @@ try:
 except Exception as e:
     print(f"Lỗi kết nối MongoDB: {e}")
 
+# Bật False để tắt bảo trì, True để bật bảo trì
 IS_MAINTENANCE = False
 
 @app.route("/maintenance")
@@ -315,7 +316,7 @@ def chat():
         user_message = data.get("message")
         image_data = data.get("image")
 
-        if not chat_id or (not user_message and not image_data):
+        if not chat_id or (not user_message and not image_data and not file_data):
             return jsonify({"error": "Thiếu thông tin tin nhắn hoặc hình ảnh"}), 400
 
         user_sessions = get_current_user_sessions()
@@ -669,7 +670,180 @@ def tao_ten_chat(message):
     except Exception as e:
         print(f"Lỗi đặt tên chat: {e}")
         return ""
-        
+MAX_FILE_BYTES = 3 * 1024 * 1024
+MAX_FILE_CHARS = 30000
+MEDIA_MIME = {
+    "pdf": "application/pdf", "mp3": "audio/mp3", "wav": "audio/wav",
+    "m4a": "audio/mp4", "mp4": "video/mp4", "mov": "video/quicktime",
+}
+TEXT_EXT = {"txt", "md", "csv", "tsv", "json", "xml", "html", "py", "js", "ts",
+            "java", "c", "cpp", "go", "rs"}
+
+def _decode(data):
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return data.decode("utf-16", "replace")
+    return data.decode("utf-8-sig", "replace")
+
+def _check_zip(data):
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        if sum(i.file_size for i in z.infolist()) > 40 * 1024 * 1024:
+            raise ValueError("File nén bung ra quá lớn")
+
+def _read_doc(data):
+    import olefile
+    with olefile.OleFileIO(io.BytesIO(data)) as ole:
+        word = ole.openstream("WordDocument").read()
+        flags = struct.unpack_from("<H", word, 0x0A)[0]
+        table = ole.openstream("1Table" if flags & 0x200 else "0Table").read()
+    total = struct.unpack_from("<i", word, 0x4C)[0]
+    pos, size = struct.unpack_from("<II", word, 0x1A2)
+    clx = table[pos:pos + size]
+    i = 0
+    while clx[i] == 1:
+        i += 3 + struct.unpack_from("<H", clx, i + 1)[0]
+    plc = clx[i + 5:i + 5 + struct.unpack_from("<I", clx, i + 1)[0]]
+    n = (len(plc) - 4) // 12
+    cps = struct.unpack_from(f"<{n + 1}i", plc, 0)
+    out = []
+    for k in range(n):
+        fc = struct.unpack_from("<I", plc, 4 * (n + 1) + 8 * k + 2)[0]
+        length = max(0, min(cps[k + 1], total) - cps[k])
+        if fc & 0x40000000:
+            start = (fc & 0x3FFFFFFF) // 2
+            out.append(word[start:start + length].decode("cp1252", "replace"))
+        else:
+            out.append(word[fc:fc + 2 * length].decode("utf-16-le", "replace"))
+    text = "".join(out).replace("\r", "\n").replace("\x07", "\t")
+    return re.sub(r"[\x00-\x08\x0b-\x1f]", "", text)
+
+def _read_ppt(data):
+    import olefile
+    with olefile.OleFileIO(io.BytesIO(data)) as ole:
+        raw = ole.openstream("PowerPoint Document").read()
+    out, i = [], 0
+    while i + 8 <= len(raw):
+        ver, kind, size = struct.unpack_from("<HHI", raw, i)
+        i += 8
+        if ver & 0x0F == 0x0F:      
+            continue
+        if kind in (0x0FA0, 0x0FA8):
+            enc = "utf-16-le" if kind == 0x0FA0 else "cp1252"
+            t = raw[i:i + size].decode(enc, "replace").replace("\r", "\n").strip()
+            if t and not t.startswith(("Click to edit", "*")):
+                out.append(t)
+        i += size
+    return "\n".join(out)
+
+def extract_text(name, data):
+    ext = name.rsplit(".", 1)[-1].lower()
+    if ext in TEXT_EXT:
+        return _decode(data)
+    if ext in ("docx", "pptx", "xlsx"):
+        _check_zip(data)
+    if ext == "docx":
+        from docx import Document
+        from docx.table import Table
+        out = []
+        for b in Document(io.BytesIO(data)).iter_inner_content():
+            if isinstance(b, Table):
+                out += [" | ".join(c.text for c in r.cells) for r in b.rows]
+            else:
+                out.append(b.text)
+        return "\n".join(out)
+    if ext == "pptx":
+        from pptx import Presentation
+        out = []
+        for n, slide in enumerate(Presentation(io.BytesIO(data)).slides, 1):
+            out.append(f"--- Slide {n} ---")
+            for s in slide.shapes:
+                if s.has_text_frame:
+                    out.append(s.text_frame.text)
+                elif getattr(s, "has_table", False):
+                    out += [" | ".join(c.text for c in r.cells) for r in s.table.rows]
+        return "\n".join(out)
+    if ext == "xlsx":
+        from openpyxl import load_workbook
+        wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+        out, size = [], 0
+        for ws in wb.worksheets:
+            out.append(f"--- Sheet {ws.title} ---")
+            for row in ws.iter_rows(values_only=True):
+                line = " | ".join("" if v is None else str(v) for v in row)
+                if line.strip(" |"):
+                    out.append(line)
+                    size += len(line)
+                if size > MAX_FILE_CHARS:
+                    return "\n".join(out)
+        return "\n".join(out)
+    if ext == "xls":
+        import xlrd
+        out = []
+        for ws in xlrd.open_workbook(file_contents=data).sheets():
+            out.append(f"--- Sheet {ws.name} ---")
+            out += [" | ".join(str(v) for v in ws.row_values(r)) for r in range(ws.nrows)]
+        return "\n".join(out)
+    if ext == "pdf":
+        from pypdf import PdfReader
+        out, size = [], 0
+        for page in PdfReader(io.BytesIO(data)).pages:
+            out.append(page.extract_text() or "")
+            size += len(out[-1])
+            if size > MAX_FILE_CHARS:
+                break
+        return "\n".join(out)
+    if ext == "rtf":
+        from striprtf.striprtf import rtf_to_text
+        return rtf_to_text(data.decode("latin-1"), errors="ignore")
+    if ext == "doc":
+        return _read_doc(data)
+    if ext == "ppt":
+        return _read_ppt(data)
+    if ext == "zip":
+        _check_zip(data)
+        out, size = [], 0
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            out.append("Danh sách file:\n" + "\n".join(z.namelist()[:200]))
+            for info in z.infolist()[:200]:
+                e = info.filename.rsplit(".", 1)[-1].lower()
+                if info.is_dir() or e == "zip" or e in MEDIA_MIME and e != "pdf":
+                    continue
+                try:
+                    t = extract_text(info.filename, z.read(info))
+                except Exception:
+                    continue
+                out.append(f"\n--- {info.filename} ---\n{t}")
+                size += len(t)
+                if size > MAX_FILE_CHARS:
+                    break
+        return "\n".join(out)
+    raise ValueError(f"Chưa hỗ trợ định dạng .{ext}")
+
+def read_upload(file_data):
+    """Trả về (tên file, phần gửi cho AI, chữ để lưu vào lịch sử)."""
+    name = re.sub(r"[\r\n\[\]<>]", "", str(file_data.get("name") or "file"))[:100]
+    try:
+        data = base64.b64decode(str(file_data.get("data") or "").split(",", 1)[-1])
+        if len(data) > MAX_FILE_BYTES:
+            raise ValueError("File lớn hơn 3MB")
+        ext = name.rsplit(".", 1)[-1].lower()
+        mime = MEDIA_MIME.get(ext)
+        if mime:
+            saved = ""
+            if ext == "pdf":
+                try:
+                    saved = extract_text(name, data)[:MAX_FILE_CHARS]
+                except Exception:
+                    pass
+            return name, types.Part.from_bytes(data=data, mime_type=mime), saved
+        text = extract_text(name, data).strip()
+        if not text:
+            raise ValueError("Không thấy chữ nào trong file")
+        if len(text) > MAX_FILE_CHARS:
+            text = text[:MAX_FILE_CHARS] + "\n[...đã cắt bớt]"
+    except Exception as e:
+        text = f"(Không đọc được file: {e})"
+    return name, types.Part.from_text(text=f"[Nội dung file {name}]\n{text}"), text
+
 @app.route("/chat-stream", methods=["POST"])
 def chat_stream():
     global is_main_locked
@@ -685,8 +859,9 @@ def chat_stream():
     chat_id = data.get("chat_id")
     user_message = data.get("message")
     image_data = data.get("image")
+    file_data = data.get("file")
 
-    if not chat_id or (not user_message and not image_data):
+    if not chat_id or (not user_message and not image_data and not file_data):
         return jsonify({"error": "Thiếu thông tin tin nhắn hoặc hình ảnh"}), 400
 
     user_sessions = get_current_user_sessions()
@@ -708,6 +883,9 @@ def chat_stream():
                     content_parts.append(types.Part.from_bytes(data=image_bytes, mime_type=mime_type))
             except Exception:
                 pass
+        if msg.get("file_name"):
+            saved = msg.get("file_text") or "(nội dung không được lưu lại)"
+            content_parts.append(types.Part.from_text(text=f"[Nội dung file {msg['file_name']}]\n{saved}"))
         if "text" in msg and msg["text"]:
             content_parts.append(types.Part.from_text(text=msg["text"]))
         if content_parts:
@@ -729,7 +907,12 @@ def chat_stream():
             current_new_parts.append(types.Part.from_bytes(data=image_bytes, mime_type=mime_type))
         except Exception as e:
             print(f"Lỗi xử lý ảnh tạm: {e}")
-
+            
+    file_name, file_text = "", ""
+    if file_data:
+        file_name, file_part, file_text = read_upload(file_data)
+        current_new_parts.append(file_part)
+        
     if user_message:
         current_new_parts.append(types.Part.from_text(text=user_message))
     else:
@@ -815,7 +998,7 @@ def chat_stream():
                         "system_instruction": instructions,
                         "temperature": temp,
                         "automatic_function_calling": types.AutomaticFunctionCallingConfig(disable=True),
-                        "http_options": types.HttpOptions(timeout=10000 if model_name == "gemini-4-hydrogen" else 15000),
+                        "http_options": types.HttpOptions(timeout=60000 if file_data else 10000 if model_name == "gemini-4-hydrogen" else 15000),
                     }
                     if thinking_cfg is not None:
                         cfg_kwargs["thinking_config"] = thinking_cfg
@@ -845,6 +1028,9 @@ def chat_stream():
                         user_msg_obj = {"role": "user", "text": user_message if user_message else ""}
                         if image_data:
                             user_msg_obj["image"] = image_data
+                        if file_name:
+                                user_msg_obj["file_name"] = file_name
+                                user_msg_obj["file_text"] = file_text
                         user_sessions[chat_id]["messages"].append(user_msg_obj)
                         user_sessions[chat_id]["messages"].append({"role": "bot", "text": bot_response})
                         save_user_sessions(user_sessions)
@@ -882,7 +1068,11 @@ def chat_stream():
 def api_sessions():
     if not session.get("user"):
         return jsonify({}), 401
-    return jsonify(get_current_user_sessions())
+    data = get_current_user_sessions()
+    for chat in data.values():
+        for msg in chat.get("messages", []):
+            msg.pop("file_text", None)
+    return jsonify(data)
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
