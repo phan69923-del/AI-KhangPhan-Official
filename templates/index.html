@@ -1274,7 +1274,7 @@ function removeSelectedImage() {
             const chatHistoryContainer = document.getElementById('chatHistory');
             chatHistoryContainer.innerHTML = '';
         
-            for (const [id, sessionData] of Object.entries(sessionList)) {
+            for (const [id, sessionData] of Object.entries(sessionList).reverse()) {
         const isActive = id === currentChatId ? 'active' : '';
         const historyItem = document.createElement('div');
         historyItem.className = `history-item ${isActive}`;
