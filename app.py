@@ -671,7 +671,7 @@ def tao_ten_chat(message):
     except Exception as e:
         print(f"Lỗi đặt tên chat: {e}")
         return ""
-MAX_FILE_BYTES = 3 * 1024 * 1024
+MAX_FILE_BYTES = 9 * 1024 * 1024
 MAX_FILE_CHARS = 30000
 MEDIA_MIME = {
     "pdf": "application/pdf", "mp3": "audio/mp3", "wav": "audio/wav",
