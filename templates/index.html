@@ -951,6 +951,12 @@
       .message.user {
           white-space: pre-wrap;
       }
+      #imageList { display: flex; gap: 8px; }
+      #imageList img { cursor: pointer; }
+      .message.user img:not(:only-of-type) {
+          display: inline-block; width: 140px; height: 140px;
+          object-fit: cover; margin: 6px 6px 0 0;
+      }
     </style>
 </head>
 <body>
@@ -1019,7 +1025,7 @@
 
         <div class="chat-input-container">
             <div class="image-preview-container" id="imagePreviewContainer">
-                <img id="imagePreview" src="" alt="Preview">
+                <div id="imageList"></div>
                 <span id="fileName"></span>
                 <button class="remove-img-btn" onclick="removeSelectedImage()"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -1028,7 +1034,7 @@
                 <label for="imageUpload" class="upload-btn" title="Đính kèm file">
                     <i class="fa-solid fa-paperclip"></i>
                 </label>
-                <input type="file" id="imageUpload" style="display: none;" onchange="handleImageSelect(event)"
+                <input type="file" id="imageUpload" multiple style="display: none;" onchange="handleImageSelect(event)"
                     accept="image/*,.pdf,.docx,.doc,.pptx,.ppt,.xlsx,.xls,.txt,.md,.rtf,.csv,.tsv,.json,.xml,.html,.mp3,.wav,.m4a,.mp4,.mov,.py,.js,.ts,.java,.c,.cpp,.go,.rs,.zip">
                 <button id="btn-generate-image" class="upload-btn" type="button" title="Tạo ảnh bằng AI">
                     <i class="fa-solid fa-palette"></i>
@@ -1321,41 +1327,54 @@ if (modalCancelBtn) {
 
 let selectedFile = null;
 let isPreparing = false;
-const MAX_FILE_SIZE = 9 * 1024 * 1024;
+const MAX_FILE_MB = location.hostname.endsWith('vercel.app') ? 3 : 9;
+const MAX_FILE_SIZE = MAX_FILE_MB * 1024 * 1024;
+
+let selectedImages = [];
+const MAX_IMAGES = 5;
+
+function renderImageList() {
+    const list = document.getElementById('imageList');
+    list.innerHTML = '';
+    selectedImages.forEach((item) => {
+        if (!item.data) return;
+        const img = document.createElement('img');
+        img.src = item.data;
+        img.title = 'Bấm để bỏ ảnh này';
+        img.onclick = () => {
+            selectedImages = selectedImages.filter((x) => x !== item);
+            renderImageList();
+        };
+        list.appendChild(img);
+    });
+    const hasAny = selectedImages.length > 0 || selectedFile;
+    document.getElementById('imagePreviewContainer').classList.toggle('active', !!hasAny);
+}
 
 function pickFile(file) {
     if (!file) return;
     const isImage = file.type.startsWith('image/');
+    if (isImage && selectedImages.length >= MAX_IMAGES) {
+        alert('Tối đa 5 ảnh một lần thôi nha!');
+        return;
+    }
     if (!isImage && file.size > MAX_FILE_SIZE) {
-        removeSelectedImage();
-        alert('File tối đa 9MB thôi nha!');
+        alert(`File tối đa ${MAX_FILE_SIZE / 1024 / 1024}MB thôi nha!`);
         return;
     }
 
+    const item = { data: null };
+    if (isImage) selectedImages.push(item);   
+
     const reader = new FileReader();
     reader.onload = async (e) => {
-        const preview = document.getElementById('imagePreview');
-        const fileNameEl = document.getElementById('fileName');
-        let rawData = e.target.result;
-
-        if (isImage && typeof compressImage === 'function') {
-            try {
-                rawData = await compressImage(rawData);
-            } catch (_) {
-            }
+        if (isImage) {
+            item.data = await compressImage(e.target.result);
+        } else {
+            selectedFile = { name: file.name, data: e.target.result };
+            document.getElementById('fileName').textContent = '📋 ' + file.name;
         }
-
-        selectedBase64Image = isImage ? rawData : null;
-        selectedFile = isImage ? null : { name: file.name, data: e.target.result };
-
-        if (preview) {
-            preview.src = isImage ? rawData : '';
-            preview.style.display = isImage ? '' : 'none';
-        }
-        if (fileNameEl) {
-            fileNameEl.textContent = isImage ? '' : '📋 ' + file.name;
-        }
-        document.getElementById('imagePreviewContainer')?.classList.add('active');
+        renderImageList();
     };
     reader.readAsDataURL(file);
 }
@@ -1372,26 +1391,18 @@ document.getElementById('userInput').addEventListener('paste', function(event) {
 });
 
 function handleImageSelect(event) {
-    const file = event.target?.files?.[0];
-    pickFile(file);
+    [...event.target.files].forEach(pickFile);
+    event.target.value = '';
 }
 
 function removeSelectedImage() {
-    selectedBase64Image = null;
+    selectedImages = [];
     selectedFile = null;
-    const preview = document.getElementById('imagePreview');
-    const fileNameEl = document.getElementById('fileName');
-    if (preview) {
-        preview.src = '';
-        preview.style.display = 'none';
-    }
-    if (fileNameEl) fileNameEl.textContent = '';
-    document.getElementById('imagePreviewContainer')?.classList.remove('active');
-    const input = document.getElementById('imageUpload');
-    if (input) input.value = '';
+    document.getElementById('fileName').textContent = '';
+    document.getElementById('imageUpload').value = '';
+    renderImageList();
 }
-        
-
+    
         function startNewChat() {
             currentChatId = 'chat_' + Date.now();
             sessions[currentChatId] = {
@@ -1477,11 +1488,16 @@ function switchChat(chatId, sessionList) {
             const msgDiv = document.createElement('div');
             msgDiv.className = msg.role === 'user' ? 'message user' : 'message bot';
             
-            if (msg.file_name) {
-                    msgDiv.style.whiteSpace = 'pre-wrap';
-                    msgDiv.textContent = (msg.text ? msg.text + '\n' : '') + '📋 ' + msg.file_name;
-                } else if (msg.image) {
-                    msgDiv.innerHTML = `${msg.text ? msg.text + '<br>' : ''}<img src="${msg.image}" alt="Uploaded image">`;
+              if (msg.file_name || msg.images || msg.image) {
+                msgDiv.style.whiteSpace = 'pre-wrap';
+                msgDiv.textContent = [msg.text, msg.file_name && '📋 ' + msg.file_name].filter(Boolean).join('\n');
+                const box = document.createElement('div');
+                (msg.images || [msg.image]).filter(Boolean).forEach((src) => {
+                    const img = document.createElement('img');
+                    img.src = src;
+                    box.appendChild(img);
+                });
+                msgDiv.appendChild(box);
             } else if (CURRENT_USER_NAME && msg.text === DEFAULT_GREETING) {
                 msgDiv.innerHTML = DEFAULT_GREETING_HTML;
             } else {
@@ -1536,7 +1552,7 @@ function switchChat(chatId, sessionList) {
                     })
                         .then(res => { if (!res.ok) throw new Error(); })
                         .catch(() => notifyUser("Chưa lưu được tên mới lên server!", true));
-                }
+                }const imageData = selectedBase64Image || null;
         
                 const newSpan = document.createElement('span');
                 newSpan.className = 'history-text';
@@ -1941,11 +1957,11 @@ async function sendMessage() {
     const stopBtn = document.getElementById("stopBtn");
 
     const message = (input?.value || "").trim();
-    const imageData = selectedBase64Image || null;
+        const images = selectedImages.map((x) => x.data).filter(Boolean);
     const file = selectedFile || null;
     const chatId = typeof currentChatId !== "undefined" ? currentChatId : "default";
 
-    if ((!message && !imageData && !file) || streamController) return;
+    if ((!message && !images.length && !file) || streamController) return;
 
     const userDiv = document.createElement("div");
     userDiv.className = "message user";
@@ -1955,10 +1971,14 @@ async function sendMessage() {
         tag.textContent = "📋 " + file.name;
         userDiv.appendChild(tag);
     }
-    if (imageData) {
-        const img = document.createElement("img");
-        img.src = imageData;
-        userDiv.appendChild(img);
+    if (images.length) {
+        const box = document.createElement("div");
+        images.forEach((src) => {
+            const img = document.createElement("img");
+            img.src = src;
+            box.appendChild(img);
+        });
+        userDiv.appendChild(box);
     }
     chatMessages.appendChild(userDiv);
     removeSelectedImage();
@@ -1994,7 +2014,7 @@ async function sendMessage() {
             body: JSON.stringify({
                 chat_id: chatId,
                 message,
-                image: imageData,
+                images,
                 file
             }),
             signal: streamController.signal
@@ -2113,10 +2133,10 @@ document.addEventListener('dragover', (e) => {
 document.addEventListener('drop', (e) => {
     clearTimeout(dragTimer);
     inputBox.classList.remove('dragging');
-    const file = e.dataTransfer.files[0];
-    if (!file) return;
+    const files = [...e.dataTransfer.files];
+    if (!files.length) return;
     e.preventDefault();
-    pickFile(file);
+    files.forEach(pickFile);
 });
 function addReplyCopy() {
     chatBox.querySelectorAll('.message.bot').forEach((msg) => {
