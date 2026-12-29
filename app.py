@@ -880,13 +880,12 @@ def chat_stream():
     for msg in user_sessions[chat_id]["messages"]:
         role = "user" if msg["role"] == "user" else "model"
         content_parts = []
-        if "image" in msg and msg["image"]:
+        for src in msg.get("images") or [msg.get("image")]:
             try:
-                if msg["image"].startswith("data:image"):
-                    header, encoded = msg["image"].split(",", 1)
+                if src and src.startswith("data:image"):
+                    header, encoded = src.split(",", 1)
                     mime_type = header.split(";")[0].split(":")[1]
-                    image_bytes = base64.b64decode(encoded)
-                    content_parts.append(types.Part.from_bytes(data=image_bytes, mime_type=mime_type))
+                    content_parts.append(types.Part.from_bytes(data=base64.b64decode(encoded), mime_type=mime_type))
             except Exception:
                 pass
         if msg.get("file_name"):
